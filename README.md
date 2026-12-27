@@ -1,5 +1,6 @@
 # RAINY · Нэг ертөнц
 
+[Бүтээл бүрийн харагдац ба технологи](SHOWCASE.md)
 [Төлөвлөгөө](PLAN.md) · 24 бүтээл · Монгол / English
 
 Download ZIP хийж задлаад index.html нээх эсвэл энэ хавтсанд python -m http.server 8080 ажиллуулж http://localhost:8080 хаягаар үзнэ. Нэмэлт багц татахгүй.

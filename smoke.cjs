@@ -13,12 +13,19 @@ let cards=0
 world.traverse(o=>{if(o.geometry?.type==='PlaneGeometry')cards++})
 assert.equal(cards,24)
 vm.runInContext(`
-assert.equal(new Set(projects.map(p=>p[0])).size,24)
+assert.equal(new Set(projects.map(p=>p[1])).size,24)
 assert.equal($('h1').textContent,'Rainymine')
 $('#all').onclick()
 for(let i=0;i<24;i++){
  details(i)
- assert.ok(article.innerHTML.includes('ssboroo/'+projects[i][0]))
+ for(const language of [0,1]){
+  en=language
+  details(i)
+  assert.ok(article.innerHTML.includes(projects[i][2+language]))
+  assert.ok(projects[i][0].length>=2)
+  for(const tech of projects[i][0])assert.ok(article.innerHTML.includes(tech))
+  assert.doesNotMatch(article.innerHTML,/href|github|https?:|<a\\b/i)
+ }
  $('#lang').onclick()
  assert.equal($('p').textContent,projects[i][2+en])
 }

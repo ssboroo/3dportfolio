@@ -14,9 +14,10 @@ dialog{background:#071627;color:white;border:1px solid #39607b;border-radius:20p
 dialog::backdrop{background:#020911d9}#close{float:right}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(154px,1fr));gap:7px}section button{border-radius:9px;text-align:left;font-size:14px}h3{color:#86e9fc}#detail{padding:24px 0}
 @media(max-width:760px){header,footer{gap:6px;top:2%}footer{top:auto;bottom:2%}button,a{padding:10px;font-size:13px}strong{font-size:14px;letter-spacing:2px}main{top:auto;bottom:10%;width:90%;transform:none}h1{margin:6px 0;font-size:34px}p{font-size:14px;margin-bottom:10px}#tip{font-size:0}body{background:radial-gradient(ellipse at 50% 35%,#175c87,#030815 65%)}}
 @media(max-height:560px){main{width:42%;bottom:16%;top:auto;transform:none}p{display:none}h1{font-size:24px}#tip{display:none}}
-article canvas{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}#detail canvas{max-width:580px}section button{padding:6px}dialog{overflow:auto}</style>
+article canvas{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}#detail canvas{max-width:580px}section button{padding:6px}dialog{overflow:auto}dialog{width:min(1000px,94vw)}dialog:has(#detail){width:min(620px,94vw)}section{grid-template-columns:repeat(3,minmax(0,1fr))}section button{padding:10px;align-self:stretch}section b{font-size:16px}#detail h2{font-size:clamp(28px,5vw,46px);margin:18px 0}#detail p{display:block;max-width:none;font-size:17px}.tags,nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tags span{font:12px monospace;background:#13324a;color:#a7ebff;padding:6px;border-radius:6px}nav{justify-content:space-between}#close{position:sticky;top:0;background:#09182a;z-index:2}
+@media(max-width:820px){section{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){section{grid-template-columns:1fr}dialog{padding:15px}} </style>
 <canvas aria-label="RAINY 3D"></canvas>
-<header><strong>RAINY</strong><button id="all"></button><button id="lang"></button><a href="https://t.me/boroobro" id="contact"></a></header>
+<header><strong>RAINY</strong><button id="all"></button><button id="lang"></button></header>
 <main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
 <footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="pause"></button></footer>
 <dialog><button id="close" aria-label="Хаах">✕</button><article></article></dialog>

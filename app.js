@@ -10,7 +10,6 @@ function select(i){
  $('#count').textContent=String(selected+1).padStart(2,'0')+' / 24'
  $('#all').textContent=tr('Бүтээлүүд','Projects')
  $('#lang').textContent=tr('EN','MN')
- $('#contact').textContent=tr('Холбоо ↗','Contact ↗')
  $('#open').textContent=tr('Дэлгэрэнгүй','Explore')+'  ↗'
  $('#tip').textContent=tr('Чирэх  /  Гүйлгэх  /  ← →','Drag  /  Scroll  /  ← →')
  $('#pause').textContent=paused?tr('▶ Хөдөлгөх','▶ Play'):tr('Ⅱ Түр зогсоох','Ⅱ Pause')
@@ -23,28 +22,36 @@ onkeydown=e=>{if(!modal.open && ['ArrowLeft','ArrowRight'].includes(e.key)) sele
 let last=-Infinity
 onwheel=e=>{if(!modal.open && performance.now()-last>320 && Math.abs(e.deltaY)>5){last=performance.now();select(selected+Math.sign(e.deltaY))}}
 $('#close').onclick=()=>modal.close()
+function tags(i){
+ return '<div class="tags">'+projects[i][0].map(t=>'<span>'+t+'</span>').join('')+'</div>'
+}
 function details(i){
  select(i)
- const [repo,title]=projects[i]
- article.innerHTML='<div id="detail"><small>'+group(i)+'</small><h2>'+title+'</h2><p>'+projects[i][2+en]+'</p><a href="https://github.com/ssboroo/'+repo+'" target="_blank" rel="noopener">GitHub ↗</a></div>'
- const info=document.createElement('p')
- info.textContent=covers[i].dataset.original?tr('Төслийн зураг эсвэл лого','Project image or logo'):tr('Загварчилсан дүрслэл','Concept preview')
- const d=$('#detail')
- d.prepend(covers[i],info)
+ const [,title,mn,english]=projects[selected]
+ article.innerHTML='<div id="detail"><small>'+group(selected)+' / '+$('#count').textContent+'</small><h2>'+title+'</h2><p>'+(en?english:mn)+'</p><h3>'+tr('Ашигласан технологи','Technology')+'</h3>'+tags(selected)+'</div>'
+ const nav=document.createElement('nav')
+ for(const [label,action] of [['←',()=>details(selected-1)],[tr('Бүх бүтээл','All projects'),gallery],['→',()=>details(selected+1)]]){
+  const b=document.createElement('button')
+  b.textContent=label;b.onclick=action;nav.append(b)
+ }
+ article.append(nav)
  modal.scrollTop=0
- modal.showModal()
+ if(!modal.open)modal.showModal()
 }
 $('#open').onclick=()=>details(selected)
-$('#all').onclick=()=>{
+function gallery(){
  article.replaceChildren()
  for(let i=0;i<24;i+=8){
  const h=document.createElement('h3'),grid=document.createElement('section')
  h.textContent=group(i);article.append(h,grid)
  projects.slice(i,i+8).forEach((p,k)=>{
  const b=document.createElement('button')
- b.textContent=p[1];b.prepend(covers[i+k]);b.onclick=()=>details(i+k);grid.append(b)
+ b.innerHTML='<b>'+p[1]+'</b>'+tags(i+k)
+ b.prepend(covers[i+k]);b.onclick=()=>details(i+k);grid.append(b)
  })
  }
- modal.showModal()
+ modal.scrollTop=0
+ if(!modal.open)modal.showModal()
 }
+$('#all').onclick=gallery
 select(8)
