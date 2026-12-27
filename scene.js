@@ -14,18 +14,16 @@ function buildScene(T){
  panels.forEach((panel,i)=>{
   const tex=new T.CanvasTexture(covers[i])
   covers[i].addEventListener("paint",()=>tex.needsUpdate=true)
-  tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+  tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
 
   panelUniforms(panel).map.value=tex
  })
  let quality=1,slow=0,fast=0,nextTune=1200,stillKey=null
- const gl=renderer.getContext?.(),debug=gl?.getExtension("WEBGL_debug_renderer_info")
- if(debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)))quality=.55
  function resize(){
   cam.aspect=innerWidth/innerHeight
   cam.fov=360/Math.PI*Math.atan(TAN*Math.max(1,1.02/cam.aspect))
   cam.updateProjectionMatrix()
-  const ratio=Math.min(devicePixelRatio,2,Math.sqrt(3200000/(innerWidth*innerHeight)))*quality
+  const ratio=Math.min(Math.max(1.25,devicePixelRatio),2,Math.sqrt(8500000/(innerWidth*innerHeight)),quality===1 ? 2 : quality===.9 ? 1.6 : 1.25)
   if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
   if(canvas.style.width!==innerWidth+"px"||canvas.style.height!==innerHeight+"px")renderer.setSize(innerWidth,innerHeight)
   dust.material.uniforms.uPx.value=innerHeight/900*renderer.getPixelRatio()
@@ -160,7 +158,7 @@ function buildScene(T){
   geo.setAttribute('sleeve',new T.BufferAttribute(sleeve,1,true))
   map.flipY=false
   map.colorSpace=T.SRGBColorSpace
-  map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+  map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
   const model=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
   model.material.onBeforeCompile=animateSuit
   model.scale.setScalar(4.1/1.9)
@@ -257,9 +255,10 @@ function buildScene(T){
   if(!paused && now>=nextTune && dt>0 && dt<.25){
    slow=dt>.024?slow+1:Math.max(0,slow-1)
    fast=dt<.019?fast+1:Math.max(0,fast-4)
-   const next=slow>=10?Math.max(.55,quality-.12):fast>=105?Math.min(1,quality+.06):quality
+   const next=slow>=10?(quality===1 ? .9 : .8):fast>=150?(quality===.8 ? .9 : 1):quality
    if(next!==quality){
     quality=next
+    dust.geometry.setDrawRange(0,Math.floor(dust.geometry.attributes.position.count*(quality===1?1:.35)))
     slow=fast=0
     nextTune=now+1600
     resize()
@@ -299,7 +298,7 @@ function buildScene(T){
   const accent=U.uAccent.value.lerp(palette[chosen.userData.index],paused?1:1-Math.exp(-4*dt))
   U.uBg.value.set(.965,.978,1.)
   renderer.setClearColor(0xf6f9ff)
-  ripple.visible=reveal<1
+  ripple.visible=reveal<1&&quality!==.8
   ripple.material.uniforms.uAmt.value=.22*(1-reveal)
   if(canvas.dataset.avatar){
    if(!paused){
