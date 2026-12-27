@@ -12,7 +12,7 @@
 | AI | [rainyaivideostudio](https://github.com/ssboroo/rainyaivideostudio) | Интерфейс |
 | AI | [rainy_tts](https://github.com/ssboroo/rainy_tts) | Интерфейс |
 | AI | [rainy_llm](https://github.com/ssboroo/rainy_llm) | Интерфейс |
-| AI | [Rainyaioffice](https://github.com/ssboroo/Rainyaioffice) | Интерфейс |
+| Software | [CIPHER-1](https://github.com/ssboroo/cipher1) | Командын лавлах |
 | AI | [Rainychatbot](https://github.com/ssboroo/Rainychatbot) | Интерфейс |
 | Software | [Rainymine](https://github.com/ssboroo/Rainymine) | Интерфейс |
 | Software | [earth-signal](https://github.com/ssboroo/earth-signal) | Интерфейс |
@@ -23,7 +23,7 @@
 | Software | [Rainyproptech](https://github.com/ssboroo/Rainyproptech) | Интерфейс |
 | Software | [carbon-esg](https://github.com/ssboroo/carbon-esg) | Интерфейс |
 | Interactive | [Ub-delivery-simulator](https://github.com/ssboroo/Ub-delivery-simulator) | Төслийн зураг |
-| Interactive | [rainy-cinema-3d](https://github.com/ssboroo/rainy-cinema-3d) | Интерфейс |
+| Software | [RAINY Downloader](https://github.com/ssboroo/Rainy-downloader) | Хөтчийн өргөтгөл |
 | Interactive | [Rainy_island](https://github.com/ssboroo/Rainy_island) | Интерфейс |
 | Interactive | [Morinuraldaan](https://github.com/ssboroo/Morinuraldaan) | Төслийн зураг |
 | Interactive | [Rainydive](https://github.com/ssboroo/Rainydive) | Интерфейс |

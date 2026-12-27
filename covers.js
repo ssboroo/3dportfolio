@@ -1,4 +1,4 @@
-const screens=projects.map((_,i)=>({16:'media/Ub-delivery-simulator.jpg',19:'media/Morinuraldaan.jpg'})[i]||'media/view-'+i+'.webp')
+const screens=projects.map((_,i)=>({16:'media/Ub-delivery-simulator.jpg',19:'media/Morinuraldaan.jpg'})[i]||'media/view-'+i+'.webp'+([6,17].includes(i)?'?v=products12':''))
 // The first frame is the cover. Keep original UI shots available in the detail view.
 const showcases={
  0:['editor','flight'],2:['lens'],3:['studio'],8:['mine'],10:['pdf'],
@@ -15,10 +15,10 @@ const displayFont=document.fonts?.load('700 76px Montserrat').catch(()=>null)
 // Normalized source windows keep the product in focus, without stretching screenshots.
 const crops={
  0:[.17,.05,.76,.82],1:[.18,.14,.68,.77],2:[.173,.455,.65,.52],
- 4:[.18,.125,.77,.78],5:[.10,0,.77,.75],6:[0,.14,.91,.77],
+ 4:[.18,.125,.77,.78],5:[.10,0,.77,.75],6:[0,0,1,1],
  7:[.16,.19,.83,.76],9:[.028,.05,.91,.9],10:[.04,.13,.92,.84],
  11:[.168,.14,.65,.72],12:[.16,.035,.82,.75],13:[.295,.255,.41,.50],
- 15:[.065,.075,.83,.78],17:[.11,.48,.55,.50],18:[.10,0,.79,.78],
+ 15:[.065,.075,.83,.78],17:[.03,.145,.94,.43],18:[.10,0,.79,.78],
  20:[.17,.16,.655,.74],21:[.04,.075,.93,.84],23:[.20,.05,.76,.86]
 }
 const panoramic=new Set([3,8,14,16,18,19,22])

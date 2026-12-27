@@ -1,6 +1,7 @@
 const $=s=>document.querySelector(s), modal=$('dialog'), article=$('article')
 let selected=8, paused=matchMedia('(prefers-reduced-motion: reduce)').matches
-const group=i=>tr(['Хиймэл оюун','Программ хангамж','Интерактив бүтээл'][Math.floor(i/8)],['AI','Software','Interactive'][Math.floor(i/8)])
+const category=i=>i===6||i===17?1:Math.floor(i/8)
+const group=i=>tr(['Хиймэл оюун','Программ хангамж','Интерактив бүтээл'][category(i)],['AI','Software','Interactive'][category(i)])
 let mode='',query='',timer=null
 function refreshLanguage(){
  select(selected)
@@ -117,16 +118,17 @@ function gallery(){
    const h=document.createElement('h3'),grid=document.createElement('section')
    h.textContent=group(i)
    let shown=0
-   projects.slice(i,i+8).forEach((p,k)=>{
-    const terms=[...p[0],...p.slice(1),group(i),i+k===19?'khuleg':''].join(' ').toLowerCase()
+   projects.forEach((p,k)=>{
+    if(category(k)!==category(i))return
+    const terms=[...p[0],...p.slice(1),group(i),k===19?'khuleg':''].join(' ').toLowerCase()
     if(!terms.includes(query.trim().toLowerCase()))return
     hits++;shown++
     const b=document.createElement('button')
-    b.style.setProperty?.("--project",hues[i+k])
+    b.style.setProperty?.("--project",hues[k])
     b.ariaLabel=p[1];b.title=p[0].join(' · ')
     const caption=document.createElement('b')
     caption.textContent=p[1];b.append(caption)
-    b.prepend(covers[i+k]);b.onclick=()=>window.openProject?window.openProject(i+k):details(i+k);grid.append(b)
+    b.prepend(covers[k]);b.onclick=()=>window.openProject?window.openProject(k):details(k);grid.append(b)
    })
    if(shown)list.append(h,grid)
   }

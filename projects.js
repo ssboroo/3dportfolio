@@ -63,13 +63,13 @@ const projects = [
  ],
  [
   [
-   "Three.js",
-   "Node.js",
-   "SQLite"
+   "Rust",
+   "Cargo",
+   "Zstandard"
   ],
-  "AI Office",
-  "Хүмүүс болон AI туслахуудын хамтын ажлын орчин.",
-  "A shared workspace for teams and AI assistants."
+  "CIPHER-1",
+  "Файлыг кодлох, буцаан задлах, бүтцийг нь шалгах командын мөрийн туршилтын хэрэгсэл. Zstandard горимоор том файлыг хэсэгчлэн шахаж, задална.",
+  "An experimental command-line tool to encode, decode and inspect files. Optional Zstandard support compresses and decompresses large files in streams."
  ],
  [
   [
@@ -171,13 +171,14 @@ const projects = [
  ],
  [
   [
-   "Three.js",
-   "React Three Fiber",
-   "React"
+   "Python",
+   "CustomTkinter",
+   "yt-dlp",
+   "FFmpeg"
   ],
-  "Cinema 3D",
-  "Кино театрын 3D танхимд суудлаа сонгож үнийг харна.",
-  "Choose seats inside a 3D cinema and review the total."
+  "RAINY Downloader",
+  "Видео, дууны холбоосоо оруулж, MP4 эсвэл MP3 формат, чанараа сонгоод татна. Монгол цэстэй Windows программд олон таталтыг дараалалд оруулж болно.",
+  "A Mongolian-language Windows app for downloading video and audio. Choose MP4 or MP3, select quality and queue multiple links."
  ],
  [
   [

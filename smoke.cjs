@@ -16,6 +16,11 @@ assert.equal(cards,24)
 vm.runInContext(`
 assert.equal(new Set(projects.map(p=>p[1])).size,24)
 assert.equal($('h1').textContent,'Rainymine')
+assert.equal(projects[6][1],'CIPHER-1')
+assert.equal(projects[17][1],'RAINY Downloader')
+assert.equal(category(6),1)
+assert.equal(category(17),1)
+assert.deepEqual([0,1,2].map(c=>projects.filter((_,i)=>category(i)===c).length),[7,10,7])
 $('#all').onclick()
 for(let i=0;i<24;i++){
  details(i)
