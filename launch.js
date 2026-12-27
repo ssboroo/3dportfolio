@@ -12,7 +12,7 @@ function finish(){
 }
 function progress(){
  const clip=done?1:movie.duration?Math.min(1,movie.currentTime/movie.duration):0
- const percent=Math.floor(100*Math.min(count/25,clip))
+ const percent=Math.floor(100*Math.min(count/27,clip))
  document.querySelector('#percent').textContent=percent+'%'
  document.querySelector('progress').value=percent
 }
@@ -21,7 +21,7 @@ function loaded(ok){
  if(!ok)failed++
  count++
  progress()
- ready=count===25
+ ready=count>=27
  finish()
 }
 function skip(){

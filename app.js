@@ -16,7 +16,7 @@ $('#tour').onclick=()=>{
  if(timer)stopTour()
  else{
   paused=false
-  timer=setInterval(()=>{if(!document.hidden&&!modal.open&&!document.body.classList.contains('flying'))select(selected+1)},6000)
+  timer=setInterval(()=>{if(!document.hidden&&!modal.open&&!document.body.classList.contains('flying'))stepProject(1)},6000)
  }
  select(selected)
 }
@@ -33,6 +33,10 @@ function select(i){
  selected=(i+24)%24
  const p=projects[selected]
  $('h1').textContent=p[1]
+ $('#headline').innerHTML=tr('Намайг <em>Rainy</em> гэдэг.<br>Би <em>хөгжүүлэгч.</em>',"I'm <em>Rainy.</em><br>Software <em>developer.</em>")
+ $('#left').textContent=tr('Монгол хэлний хиймэл оюун, инженерийн программ, интерактив орчин.','Mongolian language AI, engineering software and interactive worlds.')
+ $('#right').textContent=tr('Доош гүйлгэж 24 бүтээлтэй танилцаарай. Дэлгэц дээр дарж дэлгэрэнгүй үзнэ үү.','Scroll down into the gallery. Select a screen to explore one of 24 projects.')
+ 
  $('p').textContent=p[2+en]
  $('#tag').textContent='SSBOROO   /   '+group(selected).toUpperCase()
  $('#count').textContent=String(selected+1).padStart(2,'0')+' / 24'
@@ -41,17 +45,15 @@ function select(i){
  $('#tour').ariaPressed=String(!!timer)
  $('#full').ariaLabel=$('#full').title=document.fullscreenElement?tr('Бүтэн дэлгэцээс гарах','Exit fullscreen'):tr('Бүтэн дэлгэц','Fullscreen')
  $('#open').textContent=tr('Дэлгэрэнгүй','Explore')+'  ↗'
- $('#tip').textContent=tr('Чирэх  /  Гүйлгэх  /  ← →','Drag  /  Scroll  /  ← →')
+ $('#tip').textContent=tr('↓ Доош гүйлгэх','↓ Scroll to explore')
  if(typeof failed!=='undefined'&&failed)$('#tip').textContent=tr(failed+' зураг ачаалагдсангүй','Images unavailable — '+failed)
  $('#pause').textContent=paused?tr('▶ Хөдөлгөх','▶ Play'):tr('Ⅱ Түр зогсоох','Ⅱ Pause')
 }
 
 $('#pause').onclick=()=>{stopTour();paused=!paused;select(selected)}
-$('#next').onclick=()=>select(selected+1)
-$('#prev').onclick=()=>select(selected-1)
-onkeydown=e=>{if(!modal.open && !document.body.classList.contains("loading") && !document.body.classList.contains("flying") && ['ArrowLeft','ArrowRight'].includes(e.key)) select(selected+(e.key==='ArrowLeft'?-1:1))}
-let last=-Infinity
-onwheel=e=>{if(!modal.open && !document.body.classList.contains("loading") && !document.body.classList.contains("flying") && performance.now()-last>320 && Math.abs(e.deltaY)>5){last=performance.now();select(selected+Math.sign(e.deltaY))}}
+$('#next').onclick=()=>stepProject(1)
+$('#prev').onclick=()=>stepProject(-1)
+onkeydown=e=>{if(!modal.open && !document.body.classList.contains("loading") && !document.body.classList.contains("flying") && ['ArrowLeft','ArrowRight'].includes(e.key)) stepProject((e.key==='ArrowLeft'?-1:1))}
 $('#close').onclick=()=>modal.close()
 function tags(i){
  return '<div class="tags">'+projects[i][0].map(t=>'<span>'+t+'</span>').join('')+'</div>'
@@ -107,3 +109,5 @@ function gallery(){
 }
 $('#all').onclick=()=>{query='';gallery()}
 select(8)
+
+function stepProject(d){select(selected+d);globalThis.focusProject?.(selected)}

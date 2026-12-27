@@ -40,13 +40,29 @@ section button:hover canvas,section button:focus-visible canvas{transform:scale(
 @media(max-width:560px){footer{justify-content:space-between;gap:3px}footer button{padding:9px 7px}#count{font-size:12px}#tip{display:none}main{bottom:11%}#tag{letter-spacing:1px}h1{font-size:clamp(25px,7vw,34px)}}
 @media(max-width:360px){#full{display:none}header button{padding:8px}strong{letter-spacing:1px}}
 @media(max-height:670px) and (orientation:portrait){main p{display:none}}
+body{background:#191919;overflow:hidden}
+header,footer{left:2%;right:2%;top:24px}footer{top:auto;bottom:20px}
+strong{font-size:23px;letter-spacing:-1px;font-weight:500}strong:before{content:none}strong i,#headline em{font-family:Georgia,serif;font-weight:400}
+#all,#open{background:#2e4de8;color:white;border:0}#lang{background:white;color:#131313}
+#hero{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;color:white}
+#headline{font-size:clamp(32px,min(4.7vw,7.6vh),70px);text-align:center;letter-spacing:-.065em;line-height:1.04;text-shadow:0 2px 28px #05080f}
+#headline em{font-size:1.1em}
+#left,#right{position:absolute;top:50%;transform:translateY(-50%);width:16%;max-width:210px;font-size:14px;line-height:1.4}
+#left{left:2%}#right{right:2%}
+main{top:auto;transform:none;bottom:88px;width:auto;left:2%;right:auto;display:flex;gap:14px}
+main p,#tag{display:none}h1{font-size:19px;letter-spacing:-.04em;margin:0}#open{padding:10px 16px;font-size:13px}
+#tip{color:white;letter-spacing:1px}
+.flying #hero,.loading #hero{display:none}
+@media(max-width:1000px){#left,#right{top:78%;width:34%;font-size:12px}#headline{font-size:5vw}}
+@media(max-width:650px){#right{display:none}#left{top:78%;text-align:center;width:80%;left:10%;max-width:none}#headline{font-size:7.4vw}main{bottom:68px;left:4%}h1{font-size:16px}strong{font-size:18px}header,footer{left:4%;right:4%}}
+@media(max-height:680px){#left,#right{display:none}main{bottom:62px}}
 </style>
 <body class="loading">
 <div id="launch"><video id="movie" src="media/launch.mp4" muted playsinline preload="auto"></video>
 <button id="introLang"></button><aside><output id="percent">0%</output><progress max="100" value="0" aria-label="Ачаалж байна"></progress><button id="audio">Дуу нээх</button><button id="skip">Алгасах</button></aside></div>
 <canvas aria-label="RAINY 3D"></canvas>
-<header><strong>RAINY</strong><button id="all"></button><button id="lang"></button></header>
+<div id="hero"><div id="left"></div><div id="headline"></div><div id="right"></div></div><header><strong><i>Rainy</i> Studio</strong><button id="all"></button><button id="lang"></button></header>
 <main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
 <footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="tour"></button><button id="full" hidden>⛶</button><button id="pause"></button></footer>
 <dialog><div id="tools"><button id="dialogLang"></button><button id="close" aria-label="Хаах">✕</button></div><article></article></dialog>
-<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js"></script><script src="three.min.js"></script><script src="app.js"></script><script src="scene.js"></script></html>
+<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js"></script><script src="three.min.js"></script><script src="app.js"></script><script src="world.js"></script><script src="scene.js"></script></html>

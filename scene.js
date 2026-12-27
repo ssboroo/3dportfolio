@@ -1,17 +1,27 @@
+// Camera path and world adapted from xlDuarte/web3d. See WEB3D-LICENSE.txt.
 function buildScene(T){
  const canvas=document.querySelector('canvas')
- const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
- const scene=new T.Scene(),cam=new T.OrthographicCamera()
- cam.position.set(0,1.6,16);cam.lookAt(0,0,0)
- const base={}
+ const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,800)
+ const v=(...a)=>new T.Vector3(...a),{lerp,damp,clamp,smoothstep}=T.MathUtils
+ const U={}
+ for(const [key,value] of Object.entries({Time:0,Reveal:0,Glow:v(...PALETTE.glow[0]),Fog:v(5/255,8/255,15/255),Bg:v(),LightDir:v(0,.1,-1).normalize(),Core:v(...PALETTE.core[0]),Amb:v(...PALETTE.amb[0]),Tint:v(...PALETTE.tint[0]),Shock:-1,ShockSpeed:13}))U['u'+key]={value}
+ const {rings,panels,dome,ripple,dust}=buildWorld(scene,renderer,U,new T.TextureLoader())
+ panels.forEach((panel,i)=>{
+  const tex=new T.CanvasTexture(covers[i])
+  tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+  covers[i].addEventListener('paint',()=>tex.needsUpdate=true)
+  panelUniforms(panel).map.value=tex
+ })
  function resize(){
- const w=innerWidth,h=innerHeight,portrait=w<=760&&h>560
- const scale=portrait?Math.min(w/11,h/15):Math.min(w/17,h/10)
- const x=portrait?.5:.665,y=portrait?.355:.5
- Object.assign(base,{left:-x*w/scale,right:(1-x)*w/scale,top:y*h/scale,bottom:(y-1)*h/scale})
- Object.assign(cam,base)
- cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(w,h)
+  cam.aspect=innerWidth/innerHeight
+  cam.fov=360/Math.PI*Math.atan(TAN*Math.max(1,1.02/cam.aspect))
+  cam.updateProjectionMatrix()
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight)
+  dust.material.uniforms.uPx.value=innerHeight/900*renderer.getPixelRatio()
  }
+ resize();addEventListener('resize',resize)
+ const avatar=new T.Group();avatar.position.y=2.1;scene.add(avatar)
  resize();addEventListener('resize',resize)
  const cyan=new T.MeshBasicMaterial({color:0x7bffff})
  function metal(color){return new T.MeshStandardMaterial({color,metalness:.42,roughness:.48,flatShading:true})}
@@ -23,35 +33,20 @@ function buildScene(T){
  const l=new T.DirectionalLight(color,n);l.position.set(x,y,z);scene.add(l)
  }
  light(-4,6,3,0xe1faff,3);light(3,3,-3,0x00eaff,7);light(4,0,2,0x438fff,2)
- scene.add(new T.HemisphereLight(0xb8dcff,0x163257,1))
- let seed=32
- function rand(){seed=seed*16807%2147483647;return seed/2147483647}
- const stars=new T.BufferGeometry()
- stars.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:1500},(_,i)=>i%3===2?-8:(rand()-.5)*26),3))
- scene.add(new T.Points(stars,new T.PointsMaterial({color:0x91deff,size:1.25})))
- // Basalt summit with a level landing surface
- const rock=metal(0x192840)
- mesh(scene,new T.CylinderGeometry(1.27,2.4,2,12),rock,0,-3.08,0)
- for(let i=0;i<85;i++){
- const a=rand()*6.28,r=.95+rand()*2.9
- const m=mesh(scene,new T.DodecahedronGeometry(.45+rand()*.6),rock,r*Math.sin(a),-2.44-r*.55,r*Math.cos(a))
- m.scale.y=1.35;m.rotation.z=rand()-.5
- }
  function halo(parent,r,y,mat){
  const ring=mesh(parent,new T.TorusGeometry(r,.012,5,100),mat,0,y,0)
  ring.rotation.x=Math.PI/2
  }
- halo(scene,1.19,-2.065,cyan)
  // Segmented pressure suit. Local pivots separate chest movement from feet.
- const body=new T.Group();scene.add(body)
+ const body=new T.Group();avatar.add(body)
  function part(parent,x,y,z,w,h,d,mat){
  const obj=mesh(parent,new T.SphereGeometry(1,14,10),mat,x,y,z);obj.scale.set(w,h,d);return obj
  }
  for(const s of [-1,1]){
- part(scene,s*.32,-.78,0,.265,.67,.28,black).rotation.z=s*.12
- part(scene,s*.41,-1.53,0,.225,.51,.23,coat)
- part(scene,s*.4,-1.2,.15,.21,.21,.16,silver)
- part(scene,s*.44,-1.92,.1,.26,.18,.39,black)
+ part(avatar,s*.32,-.78,0,.265,.67,.28,black).rotation.z=s*.12
+ part(avatar,s*.41,-1.53,0,.225,.51,.23,coat)
+ part(avatar,s*.4,-1.2,.15,.21,.21,.16,silver)
+ part(avatar,s*.44,-1.92,.1,.26,.18,.39,black)
  part(body,s*.66,.66,0,.26,.3,.31,silver)
  part(body,s*.74,.32,0,.21,.44,.22,coat).rotation.z=s*.22
  part(body,s*.83,-.27,.05,.19,.4,.22,coat)
@@ -69,113 +64,117 @@ function buildScene(T){
  part(head,0,0,0,.5,.52,.48,silver)
  part(head,0,0,.185,.49,.39,.41,black)
  part(head,0,.06,.55,.36,.024,.065,cyan)
- const cards=[],rings=[]
- for(let j=0;j<3;j++){
- const ring=new T.Group();scene.add(ring);rings.push(ring)
- ring.position.y=1.68-j*1.61
- halo(ring,4.12,0,new T.MeshBasicMaterial({color:0x6de9ff,transparent:true,opacity:.25}))
- for(let k=0;k<8;k++){
- const i=j*8+k,c=covers[i]
- const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace
- c.addEventListener('paint',()=>tex.needsUpdate=true)
- const panel=mesh(ring,new T.PlaneGeometry(2.34,1.31),new T.MeshBasicMaterial({map:tex,transparent:true}),0,0,0)
- panel.userData.index=i;cards.push(panel)
+ let target=0,q=0,last=0,t=0,drag=null,hover=null,flight=null,shock=-1,focus=-1
+ const ray=new T.Raycaster(),pointer=new T.Vector2(),look=v(),up=v(0,1,0)
+ function hit(e){
+  pointer.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
+  ray.setFromCamera(pointer,cam)
+  return ray.intersectObjects(panels,false)[0]?.object
  }
+ function scroll(d){
+  if(flight||modal.open||launch.hidden===false)return
+  focus=-1;target=clamp(target+d,0,1)
  }
- const ray=new T.Raycaster()
- let stillFrame=''
- let start=null,hover=null,journey=null,phase=0,angle=0,time=0
- const home=cam.position.clone(),orientation=cam.quaternion.clone()
- function pick(e){
-  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
-  return ray.intersectObjects(cards.filter(m=>m.visible))[0]?.object||null
- }
- function point(panel){
-  hover=panel
-  canvas.style.cursor=panel?'pointer':'grab'
+ onwheel=e=>{if(!e.ctrlKey)scroll(e.deltaY*(e.deltaMode?18:1)/2200)}
+ addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&flight&&!modal.open)flight.back=true
+  if(e.key==='ArrowDown'||e.key==='ArrowUp')scroll(e.key==='ArrowDown'?.1:-.1)
+ })
+ canvas.onpointerdown=e=>{
+  if(flight||!e.isPrimary)return
+  canvas.setPointerCapture(e.pointerId)
+  drag={x:e.clientX,y:e.clientY,m:hit(e),distance:0}
  }
  canvas.onpointermove=e=>{
-  if(!journey&&start===null&&e.pointerType!=='touch')point(pick(e))
+  if(flight)return
+  if(drag){
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+   drag.distance+=Math.hypot(dx,dy)
+   if(Math.abs(dy)>Math.abs(dx))scroll(-dy/innerHeight*.72)
+   else{focus=-1;for(const ring of drag.m?[drag.m.parent]:rings)ring.rotation.y-=dx*.006}
+   drag.x=e.clientX;drag.y=e.clientY
+  }else{
+   hover=hit(e);canvas.style.cursor=hover?'pointer':'grab'
+   canvas.title=hover?projects[hover.userData.index][1]:''
+  }
  }
- canvas.onpointerleave=canvas.onpointercancel=()=>{point(null);start=null}
- canvas.onpointerdown=e=>{
-  if(journey||!e.isPrimary||e.button!==0)return
-  start=e.clientX;canvas.setPointerCapture(e.pointerId)
+ canvas.onpointerleave=()=>{hover=null}
+ canvas.onpointercancel=()=>{drag=null}
+ canvas.onpointerup=()=>{
+  const d=drag;drag=null
+  if(d?.m&&d.distance<10)fly(d.m)
  }
- canvas.onpointerup=e=>{
-  if(start===null||!e.isPrimary)return
-  const dx=start-e.clientX;start=null
-  if(Math.abs(dx)>24){point(null);select(selected+Math.sign(dx));return}
-  const hit=pick(e)
-  if(hit)fly(hit)
- }
- function fly(panel){
-  if(journey||modal.open)return
-  const index=panel.userData.index
-  if(paused||!panel.visible){details(index);return}
-  select(index);point(null)
-  const rotation=panel.getWorldQuaternion(new T.Quaternion())
-  const destination=panel.getWorldPosition(new T.Vector3())
-  destination.add(new T.Vector3(0,0,3).applyQuaternion(rotation))
-  journey={panel,rotation,destination,amount:0,back:false}
+ function fly(m){
+  if(flight||modal.open)return
+  stopTour();select(m.userData.index)
+  if(paused){details(selected);return}
+  hover=null
+  flight={m,k:0,back:false}
   document.body.classList.add('flying')
  }
- $('#open').onclick=()=>fly(cards[selected])
- modal.addEventListener('close',()=>{if(journey)journey.back=true})
- addEventListener('keydown',e=>{if(e.key==='Escape'&&journey&&!modal.open)journey.back=true})
- function travel(dt){
-  const j=journey
-  j.amount=T.MathUtils.clamp(j.amount+(j.back?-dt/.52:dt/.84),0,1)
-  const t=T.MathUtils.smootherstep(j.amount,0,1)
-  cam.position.lerpVectors(home,j.destination,t)
-  cam.quaternion.slerpQuaternions(orientation,j.rotation,t)
-  const width=base.right-base.left,height=base.top-base.bottom
-  const cx=(base.right+base.left)*.5*(1-t),cy=(base.top+base.bottom)*.5*(1-t)
-  Object.assign(cam,{left:cx-width/2,right:cx+width/2,top:cy+height/2,bottom:cy-height/2})
-  cam.zoom=T.MathUtils.lerp(1,.88*Math.min(width/2.34,height/1.31)/j.panel.scale.x,t)
-  cam.updateProjectionMatrix()
-  for(const m of cards){
-   m.material.opacity=T.MathUtils.lerp(m.userData.baseOpacity,m===j.panel?1:0,t)
-  }
-  j.panel.renderOrder=10
-  j.panel.material.depthTest=t<.15
-  if(j.amount===1&&!j.back)details(j.panel.userData.index)
-  if(j.back&&j.amount===0){
-   j.panel.renderOrder=0;j.panel.material.depthTest=true
-   journey=null;document.body.classList.remove('flying')
-  }
- }
- function countLoaded(){return typeof count==='number'?count:0}
+ $('#open').onclick=()=>fly(panels[selected])
+ modal.addEventListener('close',()=>{if(flight)flight.back=true})
+ window.focusProject=i=>{if(!flight&&!modal.open){target=.68;focus=i}}
+ const hero=$('#hero')
  function draw(now){
- requestAnimationFrame(draw)
- const dt=Math.min(.05,(now-time)/1000);time=now
- if(modal.open)return
- if(journey){travel(dt);renderer.render(scene,cam);return}
- const frameKey=[selected,hover?.id,innerWidth,innerHeight,countLoaded(),en].join('/')
- if(paused&&frameKey===stillFrame)return
- stillFrame=paused?frameKey:''
- if(!paused)phase+=dt
- body.position.y=.025*Math.sin(phase*2)
- head.rotation.y=.23*Math.sin(phase*.8)
- const target=-(selected%8)*Math.PI/4-.72
- const delta=target-angle
- angle+=Math.atan2(Math.sin(delta),Math.cos(delta))*(paused?1:Math.min(1,dt*6))
- cards.forEach((m,i)=>{
- const a=angle+i%8*Math.PI/4+.085*Math.sin(phase*.52)
- const z=Math.cos(a)
- m.position.set(4.12*Math.sin(a),0,4.12*z)
- m.visible=Math.abs(m.position.x)>1.99
- m.rotation.y=-.36*Math.sin(a)
- m.material.opacity=i===selected?1:z>0?.92:.4
- if(m===hover)m.material.opacity=1
- m.userData.baseOpacity=m.material.opacity
- const size=(i===selected?1.06:z>0?.94:.76)*(m===hover?1.14:1)
- m.scale.setScalar(paused?size:T.MathUtils.damp(m.scale.x,size,14,dt))
- })
- renderer.render(scene,cam)
+  requestAnimationFrame(draw)
+  const dt=Math.min(.09,(now-last)/1000);last=now
+  if(modal.open||!launch.hidden)return
+  if(!paused)t+=dt
+  if(!flight)q=paused?target:damp(q,target,6,dt)
+  const reveal=smoothstep(q,.04,.36),e=smoothstep(q,.16,1)
+  const alpha=1-smoothstep(q,.025,.21)
+  hero.style.opacity=alpha
+  hero.style.visibility=alpha<.01?'hidden':'visible'
+  $('#tip').style.opacity=alpha
+  if(q>.98&&shock<0&&!paused)shock=t
+  if(q<.88)shock=-1
+  U.uShock.value=shock<0?-1:t-shock
+  U.uTime.value=t;U.uReveal.value=reveal
+  U.uBg.value.setScalar(.098).lerp(U.uFog.value,reveal)
+  renderer.setClearColor(new T.Color(0x191919).lerp(new T.Color(0x05080f),reveal))
+  ripple.material.uniforms.uAmt.value=1-smoothstep(q,.03,.30)
+  body.position.y=.025*Math.sin(t*2);head.rotation.y=.22*Math.sin(t*.8)
+  cam.position.set(0,lerp(CAM_TOP,1.7,1-(1-e)**2),10.4*e*e)
+  cam.up.set(0,0,-1).lerp(up,smoothstep(e,0,.6)).normalize()
+  look.set(0,lerp(2,3.1,e*e),0)
+  rings.forEach((ring,j)=>{
+   if(flight||drag)return
+   if(focus>=0&&panels[focus].parent===ring){
+    const a=-panels[focus].rotation.y-ring.rotation.y
+    ring.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*(paused?1:1-Math.exp(-5*dt))
+   }else if(!paused)ring.rotation.y+=CFG.speeds[j]*dt*(hover?.12:1)
+  })
+  panels.forEach(m=>{
+   const u=panelUniforms(m),i=m.userData.index
+   const k=paused||flight?1:smoothstep(t,m.userData.delay*.4,m.userData.delay*.4+1)
+   const bump=shock<0?0:Math.exp(-(((t-shock-.93-(2-Math.floor(i/8))*.07)/.16)**2))
+   m.position.y=(k-1)*3.2+bump*.35
+   u.uFlash.value=bump;u.uOpacity.value=k
+   u.uHover.value=damp(u.uHover.value,hover===m?1:0,10,dt)
+   u.uDim.value=damp(u.uDim.value,hover&&hover!==m?1:0,9,dt)
+   m.scale.set(1,1+.065*u.uHover.value,1-.04*u.uHover.value)
+  })
+  if(flight){
+   const f=flight
+   f.k=clamp(f.k+(f.back?-dt/.67:dt/1.1),0,1)
+   const k=smoothstep(f.k,0,1)
+   const center=f.m.localToWorld(v(0,PANEL_H/2,-CFG.R))
+   const angle=Math.atan2(center.x,center.z)*k
+   const radius=lerp(cam.position.z,CFG.R-3.6,k)
+   cam.position.set(Math.sin(angle)*radius,lerp(cam.position.y,center.y,k),Math.cos(angle)*radius)
+   look.lerp(center,k);cam.up.lerp(up,k).normalize()
+   if(f.k===1&&!f.back)details(f.m.userData.index)
+   if(!f.k&&f.back){flight=null;document.body.classList.remove('flying')}
+  }
+  cam.lookAt(look);dome.position.copy(cam.position)
+  renderer.render(scene,cam)
  }
  draw(0)
 }
-try{buildScene(THREE)}catch(error){console.warn(error);$('#pause').hidden=true;if(typeof launch!=='undefined'&&!launch.hidden){const observer=new MutationObserver(()=>{if(launch.hidden){observer.disconnect();gallery()}});observer.observe(launch,{attributes:true})}else gallery()}
-
-if(typeof loaded==="function")loaded(true)
+try{buildScene(THREE)}catch(error){
+ console.warn(error);$('#pause').hidden=true
+ if(typeof loaded==='function'){loaded(false);loaded(false)}
+ if(!launch.hidden){const observer=new MutationObserver(()=>{if(launch.hidden){observer.disconnect();gallery()}});observer.observe(launch,{attributes:true})}else gallery()
+}
+if(typeof loaded==='function')loaded(true)
