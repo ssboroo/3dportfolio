@@ -8,12 +8,12 @@ permissions: {}
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 14
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 9
       matrix:
-        include: [{"repo":"rainy-cinema-3d","ref":"e48151b9a52801eb69e66574a55581f21d268351","id":17},{"repo":"Rainy-Monitor","ref":"899cd809d39df1124c1f103222479c6cc2829ae0","id":11},{"repo":"Rainydive","ref":"98b449dd288651406ba27a9d68a8fdc61499b78f","id":20},{"repo":"rainy_llm","ref":"b85d8e66ccc7e319f15025f016a1e08083a901d6","id":5},{"repo":"Rainy-pharmacy-AI-kiosk","ref":"f0d31dee5d4950519874e29804cb6dd00040c7f1","id":23},{"repo":"BoroDUB","ref":"74b04168f2e3f10501c77ac85566e9e598e19e27","id":1},{"repo":"mndrop","ref":"a488c3da93932e7ea994a38221c6b80b00fc7eca","id":22},{"repo":"rainy-agent-crm","ref":"b9f3fd83cb245e5f5a6453fbf79d0f909e79b2cf","id":13},{"repo":"rainy_tts","ref":"5b63d5998e434d5d87f4960e9b5be030aaf553c6","id":4},{"repo":"socialtool-store","ref":"19a0dddcc9e3cf378454881272258f147b6aef77","id":21},{"repo":"carbon-esg","ref":"8a90c214aa3caf5296584c2f19b39db7496ea614","id":15},{"repo":"Rainyaioffice","ref":"903c148108d1e845cfa631a60ab58888dad27da5","id":6},{"repo":"Rainyproptech","ref":"a5eba0ba24c5e240501c3fdca44b3f9f0c373b7a","id":14},{"repo":"Rainychatbot","ref":"0f14fe013406d9f2fd8a504da4b7d2ff4ebbd37b","id":7},{"repo":"earth-signal","ref":"14c7c0d4018d55e2edbab65845b5339d7c7fa181","id":9},{"repo":"rainyaivideostudio","ref":"2da44dcb238b8bb81cd4af0bbed0ff9de6475bd8","id":3},{"repo":"Rainy_island","ref":"ebfa6b5b7b77045644d3bc6335e99223080379a9","id":18}]
+        include: [{"repo":"rainy-cinema-3d","ref":"e48151b9a52801eb69e66574a55581f21d268351","id":17},{"repo":"Rainy-Monitor","ref":"899cd809d39df1124c1f103222479c6cc2829ae0","id":11},{"repo":"Rainydive","ref":"98b449dd288651406ba27a9d68a8fdc61499b78f","id":20},{"repo":"rainy_llm","ref":"b85d8e66ccc7e319f15025f016a1e08083a901d6","id":5},{"repo":"Rainy-pharmacy-AI-kiosk","ref":"f0d31dee5d4950519874e29804cb6dd00040c7f1","id":23},{"repo":"BoroDUB","ref":"74b04168f2e3f10501c77ac85566e9e598e19e27","id":1},{"repo":"mndrop","ref":"a488c3da93932e7ea994a38221c6b80b00fc7eca","id":22},{"repo":"rainy-agent-crm","ref":"b9f3fd83cb245e5f5a6453fbf79d0f909e79b2cf","id":13},{"repo":"rainy_tts","ref":"5b63d5998e434d5d87f4960e9b5be030aaf553c6","id":4},{"repo":"socialtool-store","ref":"19a0dddcc9e3cf378454881272258f147b6aef77","id":21},{"repo":"carbon-esg","ref":"8a90c214aa3caf5296584c2f19b39db7496ea614","id":15},{"repo":"Rainyaioffice","ref":"903c148108d1e845cfa631a60ab58888dad27da5","id":6},{"repo":"Rainyproptech","ref":"a5eba0ba24c5e240501c3fdca44b3f9f0c373b7a","id":14},{"repo":"Rainychatbot","ref":"0f14fe013406d9f2fd8a504da4b7d2ff4ebbd37b","id":7},{"repo":"earth-signal","ref":"14c7c0d4018d55e2edbab65845b5339d7c7fa181","id":9},{"repo":"rainyaivideostudio","ref":"2da44dcb238b8bb81cd4af0bbed0ff9de6475bd8","id":3},{"repo":"Rainy_island","ref":"ebfa6b5b7b77045644d3bc6335e99223080379a9","id":18},{"repo":"RainyPDF","ref":"9645fed57147cb172d18259abe6f51706c672dbb","id":10}]
     steps:
       - uses: actions/setup-node@v4
         with:
@@ -35,9 +35,12 @@ jobs:
             6|11) cd public ;;
             9) ;;
             15) cd apps/web ;;
+            10) rustup target add wasm32-unknown-unknown
+                curl -fsSL https://github.com/trunk-rs/trunk/releases/download/v0.21.14/trunk-x86_64-unknown-linux-gnu.tar.gz | tar xz trunk
+                export PATH="$PWD:$PATH"; cd apps/desktop/src-ui; trunk build; cd ../dist ;;
           esac
           case ${{ matrix.id }} in
-            4|5|6|9|11) python3 -m http.server 3000 -b 127.0.0.1 >/tmp/server.log 2>&1 & ;;
+            4|5|6|9|10|11) python3 -m http.server 3000 -b 127.0.0.1 >/tmp/server.log 2>&1 & ;;
             1|17|18|20|23) npm install --ignore-scripts --legacy-peer-deps --no-audit; ./node_modules/.bin/vite --host 127.0.0.1 --port 3000 >/tmp/server.log 2>&1 & ;;
             *) npm install --ignore-scripts --legacy-peer-deps --no-audit
                if test -f prisma/schema.prisma; then ./node_modules/.bin/prisma generate || true; fi
@@ -49,7 +52,7 @@ jobs:
           ;(async()=>{
             const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
             const p=await b.newPage({viewport:{width:1440,height:900},locale:'mn-MN'})
-            await p.addStyleTag({content:''})
+            await p.setDefaultTimeout(45000)
             for(let i=0;i<30;i++){
               try{await p.goto('http://127.0.0.1:3000',{waitUntil:'domcontentloaded',timeout:90000});break}
               catch(e){if(i===29)throw e;await p.waitForTimeout(1500)}
@@ -60,6 +63,53 @@ jobs:
             await b.close()
           })().catch(e=>{console.error(e);process.exit(1)})
           JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.id }}
+          path: preview.png
+          retention-days: 2
+  native:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"repo":"Rainy-Lens","ref":"d44ce7d2d751f74adf45238fc44d705e2c1cb2c9","id":2},{"repo":"Rainy-Recover-Lab","ref":"52e55bc944b06e5429839fefbf93e90ec30cc898","id":12}]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ssboroo/${{ matrix.repo }}
+          ref: ${{ matrix.ref }}
+          persist-credentials: false
+          token: ${{ github.token }}
+      - name: Capture only the test application window
+        shell: pwsh
+        run: |
+          if (${{ matrix.id }} -eq 2) {
+            python scripts/build_pack.py --drafts
+            cargo build --locked
+            Copy-Item dist/lexicon.sqlite3 target/debug/
+            $exe = 'target/debug/rainy-lens.exe'
+          } else {
+            ./tools/build_portable_win64.ps1 -Output portable
+            $exe = 'portable/RainyRecoverLab-Portable.exe'
+          }
+          Add-Type -AssemblyName System.Drawing
+          Add-Type 'using System;using System.Runtime.InteropServices;public class Frame{[DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr w,IntPtr h,int flags);[DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr w,[Out]int[] rect);}'
+          $p = Start-Process $exe -PassThru
+          Start-Sleep 10
+          $p.Refresh()
+          $h=$p.MainWindowHandle
+          if(!$h){throw 'No window'}
+          $r=New-Object int[] 4
+          [Frame]::GetWindowRect($h,$r)
+          $img=[Drawing.Bitmap]::new(($r[2]-$r[0]),($r[3]-$r[1]))
+          $g=[Drawing.Graphics]::FromImage($img)
+          $dc=$g.GetHdc()
+          [Frame]::PrintWindow($h,$dc,2)
+          $g.ReleaseHdc($dc)
+          $img.Save("$PWD/preview.png",[Drawing.Imaging.ImageFormat]::Png)
+          $p.Kill()
       - uses: actions/upload-artifact@v4
         with:
           name: preview-${{ matrix.id }}
