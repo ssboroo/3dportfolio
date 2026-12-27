@@ -1,5 +1,5 @@
-const media={"10":"media/RainyPDF.png","16":"media/Ub-delivery-simulator.jpg","18":"media/Rainy_island.png","19":"media/Morinuraldaan.jpg","21":"media/Rainy-portfolio.jpg"}
-const websites=[4,6,9,11,13,14,15,17,18,21,22,23]
+const media={"10":"media/RainyPDF.png","16":"media/Ub-delivery-simulator.jpg","18":"media/Rainy_island.png","19":"media/Morinuraldaan.jpg","22":"media/teacher.svg"}
+const websites=[3,4,6,7,9,11,13,14,15,17,18,21,23]
 const covers=projects.map(([repo,title],i)=>{
  const c=document.createElement('canvas')
  c.width=640;c.height=360
@@ -11,10 +11,11 @@ const covers=projects.map(([repo,title],i)=>{
  const web=websites.includes(i),accent=['#70ddff','#e695ff','#66efc7','#ffb272','#a7a5ff'][i%5]
  function paint(img){
  box(0,0,640,360,'#0a1729')
- const photo=img&&[16,19,21].includes(i)
+ const photo=img&&[16,19].includes(i)
  if(photo)g.drawImage(img,0,0,640,360)
- else if(img||[2,5,7,12,20].includes(i)){
- if(img)g.drawImage(img,254,68,132,132)
+ else if(img||[2,5,12,20].includes(i)){
+ if(i===22&&img)g.drawImage(img,50,60,540,156)
+ else if(img)g.drawImage(img,254,68,132,132)
  else label(title.split(' ').map(w=>w[0]).join('').slice(0,2),254,176,98,accent)
  }else{
  box(0,40,640,230,'#102136')
@@ -28,6 +29,12 @@ const covers=projects.map(([repo,title],i)=>{
  g.lineTo(110+x*14,y)
  }
  g.strokeStyle=z%4===0?'#fff':accent;g.lineWidth=2;g.stroke()
+ }
+ }else if(i===21){
+ for(let day=1;day<=28;day++){
+ const x=125+((day-1)%7)*68,y=60+Math.floor((day-1)/7)*47
+ box(x,y,61,40,[5,13,21].includes(day)?accent:'#203656')
+ label(String(day),x+10,y+28,20)
  }
  }else if(i===17){
  for(let row=0;row<5;row++)for(let x=0;x<12;x++)box(135+x*39,73+row*36,27,22,(x+row)%5?accent:'#324970')

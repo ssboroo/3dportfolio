@@ -18,10 +18,10 @@ const projects = [
   "Overlay Mongolian translations on supported Windows controls."
  ],
  [
-  "Rainy-live-translate",
-  "Live Translate",
-  "Дэлгэцийн бичвэр, дуунаас монгол хадмал гаргах Windows төсөл.",
-  "Windows subtitle translation from screen text and audio."
+  "rainyaivideostudio",
+  "Rainy AI Video Studio",
+  "Higgsfield ашиглан монгол хэлтэй студид AI видео бүтээнэ.",
+  "Create AI videos in a Mongolian-language studio powered by Higgsfield."
  ],
  [
   "rainy_tts",
@@ -42,10 +42,10 @@ const projects = [
   "A shared workspace for teams and AI assistants."
  ],
  [
-  "BoroOCRmac",
-  "BoroOCR",
-  "macOS дэлгэцийн сонгосон хэсгээс монгол асуулт уншина.",
-  "Read Mongolian questions from a selected screen region on macOS."
+  "OPENWATCH-MONGOLIA",
+  "OpenWatch Mongolia",
+  "Нийтийн мэдээллийг локал AI-аар шинжилж, эх сурвалжуудыг харьцуулна.",
+  "Analyze public information with local AI and compare sources."
  ],
  [
   "Rainymine",
@@ -126,16 +126,16 @@ const projects = [
   "Windows application with an offline Whisper bundle · Alpha."
  ],
  [
-  "Rainy-portfolio",
-  "Rainy Portfolio",
-  "Монгол талд морь унан төслүүдтэй танилцах 3D аялал.",
-  "Ride across the Mongolian steppe to explore projects."
+  "oneliveub",
+  "One Live Hub",
+  "Спортын тэмцээний тов, эхлэх хугацаа, тамирчдын мэдээллийг нэг хуанлиас харна.",
+  "Explore upcoming competitions, countdowns and athlete profiles in one sports calendar."
  ],
  [
-  "rainy-market",
-  "Rainy Market",
-  "Бараа шүүж, дэлгэрэнгүйг үзэх хоёр хэлтэй дэлгүүрийн демо.",
-  "Bilingual storefront demo with product filters and details."
+  "Rainy-Teacher",
+  "Багшийн Туслах",
+  "Ангийн бүртгэл, ирц, дүн, шалгалтын материалыг интернэтгүйгээр удирдана.",
+  "Manage classes, attendance, grades and exam materials offline on Windows."
  ],
  [
   "Rainy-pharmacy-AI-kiosk",
