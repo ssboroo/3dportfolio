@@ -1,5 +1,6 @@
 <!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" href="assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="assets/montserrat.woff" as="font" type="font/woff" crossorigin>
 <title>RAINY — 24 бүтээл</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#eefaff;background:radial-gradient(ellipse at 68% 55%,#217ca2,#08233e 36%,#030815 72%);height:100dvh;font:15px Arial,sans-serif}
@@ -117,6 +118,38 @@ section button b:after{color:hsl(var(--project) 95% 33%)}
 #all,#open{background:linear-gradient(125deg,#1449e0,#7822d9)}
 @media(max-width:900px){#contact{top:calc(100% + 7px);gap:4px}#contact a{padding:7px 9px;font-size:clamp(10px,3.1vw,13px)}#contact a::before{margin-right:4px;width:5px;height:5px}}
 @media(max-height:490px){header{top:5px}#contact a{padding:4px 7px;font-size:11px}}
+@font-face{font-family:Montserrat;src:url(assets/montserrat.woff) format("woff");font-weight:700;font-display:swap}
+@font-face{font-family:Lora;src:url(assets/lora.woff) format("woff");font-style:italic;font-weight:700;font-display:swap}
+#hero #left,#hero #right{display:block;box-sizing:border-box;width:21vw;max-width:310px;padding:clamp(15px,1.5vw,25px);font:700 clamp(16px,1.23vw,22px)/1.38 Montserrat,Arial,sans-serif;letter-spacing:-.035em;color:#172448;text-wrap:balance;border:1px solid #dce5ff;border-radius:22px;background:linear-gradient(130deg,#effaff,#f5f3ff 64%,#fff);box-shadow:0 12px 42px #344fc314}
+#hero #right{background:linear-gradient(125deg,#fff,#f7f1ff 53%,#ffedf6);border-color:#eedbfd;color:#302046}
+#hero #left em,#hero #right em{display:block;font:italic 700 1.18em/1.23 Lora,Georgia,serif;letter-spacing:-.035em;margin-bottom:7px;color:#234bd2}
+#hero #right em{color:#8c249c}
+#hero #right:after{content:"↓";display:inline-grid;place-items:center;margin:14px 0 0;width:33px;height:33px;color:white;background:linear-gradient(135deg,#7130db,#d62281);border-radius:50%;font:700 21px Arial}
+h1,#detail h2,section button b,#all,#open,#tip{font-family:Montserrat,Arial,sans-serif;font-weight:700;letter-spacing:-.035em}
+#tip{color:#4234ae}
+section button b{font-size:clamp(17px,1.7vw,24px)}
+@media(max-width:1050px){
+ #hero #left,#hero #right{width:26vw;font-size:15px;top:50%;padding:14px}
+ #headline{font-size:3.6vw}
+}
+@media(max-width:760px){
+ #hero #left,#hero #right{width:88%;left:6%;right:auto;max-width:none;text-align:center;font-size:clamp(13px,3.55vw,16px);padding:10px 12px;line-height:1.3;border-radius:16px}
+ #hero #left{top:28%}#hero #right{top:69%}
+ #hero #left em,#hero #right em{display:inline;font-size:1.09em}
+ #hero #right:after{content:none}
+ #headline{font-size:6.6vw}
+}
+@media(max-height:610px) and (max-width:760px){
+ #hero #left,#hero #right{padding:6px;font-size:12px}
+ #hero #left{top:29%}#hero #right{top:67%}
+ #headline{font-size:min(5.3vw,5.3vh)}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #hero #left,#hero #right{width:25%;left:2%;top:45%;font-size:11px}
+ #hero #right{left:auto;right:2%}
+ #hero #right:after{content:none}
+ #headline{font-size:3.6vw}
+}
 </style>
 <body class="loading">
 <div id="launch"><video id="movie" src="media/launch.mp4" muted playsinline preload="auto"></video>
@@ -126,4 +159,4 @@ section button b:after{color:hsl(var(--project) 95% 33%)}
 <main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
 <footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="tour"></button><button id="full" hidden>⛶</button><button id="pause"></button></footer>
 <dialog><div id="tools"><button id="dialogLang"></button><button id="close" aria-label="Хаах">✕</button></div><article></article></dialog>
-<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js?v=neon4"></script><script src="three.min.js"></script><script src="app.js?v=neon4"></script><script src="world.js?v=neon4"></script><script src="scene.js?v=neon4"></script></html>
+<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js?v=type5"></script><script src="three.min.js"></script><script src="app.js?v=type5"></script><script src="world.js?v=type5"></script><script src="scene.js?v=type5"></script></html>

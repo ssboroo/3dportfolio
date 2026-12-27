@@ -36,9 +36,12 @@ function select(i){
  $('h1').textContent=p[1]
  const mark='<img class="rainy" src="assets/rainy.webp" alt="rainy">'
  $('#headline').innerHTML=tr('Намайг '+mark+' гэдэг.<br>Би <em>хөгжүүлэгч.</em>',"I'm "+mark+".<br>Software <em>developer.</em>")
- $('#left').textContent=tr('Монгол хэлний хиймэл оюун, инженерийн программ, интерактив орчин.','Mongolian language AI, engineering software and interactive worlds.')
- $('#right').textContent=tr('Доош гүйлгэж 24 бүтээлтэй танилцаарай. Дэлгэц дээр дарж дэлгэрэнгүй үзнэ үү.','Scroll down into the gallery. Select a screen to explore one of 24 projects.')
- 
+ $('#left').innerHTML=tr(
+  '<em>Монгол хэлний хиймэл оюун,</em> инженерийн программ, интерактив орчин.',
+  '<em>Mongolian language AI,</em> engineering software and interactive worlds.')
+ $('#right').innerHTML=tr(
+  '<em>Доош гүйлгэж</em> бүтээлүүдтэй танилцаарай.',
+  '<em>Scroll down</em> to explore the projects.')
  $('p').textContent=p[2+en]
  $('#tag').textContent='SSBOROO   /   '+group(selected).toUpperCase()
  $('#count').textContent=String(selected+1).padStart(2,'0')+' / 24'

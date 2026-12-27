@@ -1,6 +1,6 @@
 const media=projects.map((_,i)=>({16:'media/Ub-delivery-simulator.jpg',19:'media/Morinuraldaan.jpg'})[i]||'media/view-'+i+'.webp')
 const hues=[267,12,184,308,155,224,43,290,165,198,346,213,27,256,18,135,45,248,180,22,225,320,338,162]
-const displayFont=document.fonts?.load('700 76px Manrope').catch(()=>null)
+const displayFont=document.fonts?.load('700 76px Montserrat').catch(()=>null)
 // Normalized source windows keep the product in focus, without stretching screenshots.
 const crops={
   7:[.23,.15,.54,.72],8:[.22,.32,.66,.66],13:[.24,.25,.52,.65],
@@ -53,11 +53,11 @@ function paintProject(c,i,title,img){
  g.fillStyle=band;g.fillRect(0,0,960,145)
  g.shadowBlur=14;g.shadowColor=neon;g.fillStyle=neon
  g.fillRect(36,39,8,58)
- g.font='700 74px Manrope, Arial, sans-serif'
- g.letterSpacing='-2px'
+ g.font='700 72px Montserrat, Arial, sans-serif'
+ g.letterSpacing='-2.6px'
  g.shadowBlur=9;g.fillStyle='#fff'
  g.fillText(title,64,94,737)
- g.letterSpacing='0px';g.font='700 36px Manrope, Arial, sans-serif'
+ g.letterSpacing='0px';g.font='700 36px Montserrat, Arial, sans-serif'
  g.fillStyle=neon;g.fillText(String(i+1).padStart(2,'0'),855,80)
  g.restore()
 }
