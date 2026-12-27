@@ -102,6 +102,8 @@ function gallery(){
     hits++;shown++
     const b=document.createElement('button')
     b.ariaLabel=p[1];b.title=p[0].join(' · ')
+    const caption=document.createElement('b')
+    caption.textContent=p[1];b.append(caption)
     b.prepend(covers[i+k]);b.onclick=()=>details(i+k);grid.append(b)
    })
    if(shown)list.append(h,grid)

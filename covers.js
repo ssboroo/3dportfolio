@@ -28,7 +28,7 @@ function artwork(g,i,h){
  function card(x,y,w,d,c){box(x+5,y+14,w,d,'#080d2836',22);box(x,y,w,d,c,22)}
  function bars(x,y,w,c){for(let j=0;j<3;j++)box(x,y+j*24,w*(1-.14*j),9,c)}
  g.lineCap=g.lineJoin='round'
- g.save();g.translate(708,262);g.rotate(i%2?.07:-.07);g.translate(-200,-200)
+ g.save();g.translate(715,267);g.scale(.98,.98);g.rotate(i%2?.07:-.07);g.translate(-200,-200)
  switch(i){
  case 0:case 3:
   for(let j=2;j>=0;j--)card(14+j*22,74-j*22,342,238,[ink,b,white][j])
@@ -159,17 +159,34 @@ const covers=projects.map(([,title],i)=>{
   bg.addColorStop(1,'#080d1a')
   g.fillStyle=bg;g.fillRect(0,0,960,540)
   if(photo)g.drawImage(photo,photo.width*.14,photo.height*.16,photo.width*.72,photo.height*.72,0,0,960,540)
-  else artwork(g,i,h)
-  const shade=g.createLinearGradient(0,0,560,0)
-  shade.addColorStop(0,'#040818c0');shade.addColorStop(.76,'#04081866');shade.addColorStop(1,'#04081800')
-  g.fillStyle=shade;g.fillRect(0,0,560,540)
-  g.fillStyle='#fff';g.font='bold 26px monospace'
-  g.fillText(String(i+1).padStart(2,'0')+'   /   '+['AI','SOFTWARE','INTERACTIVE'][Math.floor(i/8)],48,66)
+  else{
+   g.save()
+   g.translate(733,268);g.rotate(-.36)
+   for(let k=0;k<5;k++){
+    g.beginPath();g.ellipse(0,0,218+k*24,246+k*26,0,0,Math.PI*2)
+    g.strokeStyle='rgba(255,255,255,'+(.17-k*.026)+')';g.lineWidth=2;g.stroke()
+   }
+   g.restore()
+   g.save();g.shadowColor='#00062b66';g.shadowBlur=20;g.shadowOffsetY=10
+   artwork(g,i,h);g.restore()
+  }
+  const shade=g.createLinearGradient(0,0,660,0)
+  shade.addColorStop(0,'#030717f9');shade.addColorStop(.58,'#050b23cf');shade.addColorStop(1,'#03071700')
+  g.fillStyle=shade;g.fillRect(0,0,660,540)
+  g.fillStyle='hsl('+h+',100%,76%)';g.fillRect(45,59,48,7)
+  g.font='bold 29px Arial, sans-serif'
+  g.fillText(['AI','SOFTWARE','INTERACTIVE'][Math.floor(i/8)],112,74)
   const words=title.split(' '),lines=words.length>1?[words.slice(0,-1).join(' '),words.at(-1)]:words
-  let size=80
+  if(i===3)lines.splice(0,2,'Rainy AI','Video Studio')
+  let size=88
   do{g.font='bold '+size+'px Arial, sans-serif';size-=2}
-  while(size>48&&lines.some(line=>g.measureText(line).width>448))
-  lines.forEach((line,k)=>g.fillText(line,44,472-(lines.length-1-k)*84,452))
+  while(size>52&&lines.some(line=>g.measureText(line).width>464))
+  g.fillStyle='#fff'
+  lines.forEach((line,k)=>g.fillText(line,42,298+(k-(lines.length-1)/2)*(size+9),464))
+  g.font='bold 32px monospace'
+  g.fillText(String(i+1).padStart(2,'0'),45,484)
+  g.fillStyle='#ffffff55';g.fillRect(110,471,205,5)
+  g.fillStyle='hsl('+h+',100%,76%)';g.fillRect(110,471,205*(i+1)/24,5)
  }
  draw()
  const img=new Image()

@@ -93,11 +93,11 @@ void main(){
   float a = 1.0 - smoothstep(-fw, fw, d);
   vec3 col = texture2D(map, vUv).rgb;
   float dist = length(cameraPosition - vW);
-  col *= mix(1.0, 0.86, uReveal) * mix(1.0, 0.42, uDim) * (1.0 + 0.16 * uHover);
+  col *= mix(1.0, 0.98, uReveal) * mix(1.0, 0.42, uDim) * (1.0 + 0.16 * uHover);
   col = col * (1.0 + 0.25 * uFlash) + uGlow * 0.30 * uFlash;    // the shockwave passing under the ring
   float f = (1.0 - exp(-dist * 0.011)) * uReveal * 0.75;
   col = mix(col, uFog + uGlow * 0.10, f);
-  col=mix(mix(col,vec3(.95,.97,1.),.42),col,uReveal);
+
   col=mix(col,vec3(1.),uHover*.92*smoothstep(-.014,-.005,d));
   a *= smoothstep(0.25, 1.6, dist);
   gl_FragColor = vec4(col, a * uOpacity);
@@ -191,11 +191,12 @@ void main(){
 
   float dist = length(cameraPosition - vW);
   col = mix(col, sky(-V), 1.0 - exp(-dist * 0.013));
-  float ridge=clamp(dot(col,vec3(.25,.6,.15))*1.65,0.,1.);
-  vec3 stone=mix(vec3(.31,.42,.59),vec3(.94,.97,1.),ridge);
-  stone=mix(stone,uAccent,.19*(1.-ridge));
-  stone=mix(stone,vec3(.87,.92,.98),smoothstep(6.,44.,dist)*.76);
-  gl_FragColor = vec4(mix(uBg,stone,uReveal),1.);
+  col += uAccent * .075 * max(n.y,0.) * exp(-dist*.055);
+  float relief=clamp(dot(col,vec3(.31,.56,.13))*1.35,0.,1.);
+  vec3 granite=mix(vec3(.18,.27,.45),vec3(.94,.98,1.),relief);
+  granite=mix(granite,vec3(.86,.92,.98),smoothstep(5.,22.,dist)*.93);
+  granite=mix(granite,vec3(.95,.97,1.),smoothstep(18.,64.,dist));
+  gl_FragColor=vec4(granite,1.);
 }`;
 
 const RIPPLE_VS = /*glsl:ripple_vs*/`
@@ -234,12 +235,11 @@ ${NOISE}
 ${SKY}
 void main(){
   vec3 dir=normalize(vDir);
-  float phase=dir.x*4.+dir.z*2.+uTime*.16;
-  float band=dir.y-.27-.12*sin(phase);
-  vec3 skyColor=mix(vec3(1.,.94,.90),vec3(.34,.62,1.),smoothstep(-.15,.72,dir.y));
-  skyColor=mix(skyColor,uAccent,.50*exp(-band*band*16.));
-  skyColor+=vec3(.15,.09,.17)*exp(-60.*pow(abs(band+.15),2.));
-  gl_FragColor=vec4(mix(uBg,skyColor,uReveal),1.);
+  float band=dir.y-.18-.06*sin(dir.x*5.+uTime*.18);
+  vec3 dusk=sky(dir)+vec3(.026,.043,.102);
+  dusk+=uAccent*.20*exp(-band*band*22.);
+  vec3 frost=mix(vec3(.95,.97,1.),vec3(.64,.81,1.),smoothstep(0.,.56,dir.y));
+  gl_FragColor=vec4(frost+.05*dusk,1.);
 }`;
 
 const DUST_VS = /*glsl:dust_vs*/`

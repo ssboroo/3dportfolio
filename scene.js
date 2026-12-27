@@ -84,8 +84,12 @@ function buildScene(T){
    p.xz=mat2(cos(a.x),-sin(a.x),sin(a.x),cos(a.x))*p.xz;
    p.yz=mat2(cos(a.y),sin(a.y),-sin(a.y),cos(a.y))*p.yz;
    transformed=p+vec3(0.,1.59,0.);
-   transformed.y+=uPose.z*.006*smoothstep(1.08,1.46,position.y);
-   transformed.z+=uPose.z*.008*chest*smoothstep(-.06,.12,position.z);
+   // The shoulder line follows the gaze. No movement at the hips or feet.
+   float turn=uPose.x*.32*smoothstep(.95,1.48,position.y);
+   transformed.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*transformed.xz;
+
+   transformed.y+=uPose.z*.015*smoothstep(1.08,1.46,position.y);
+   transformed.z+=uPose.z*.019*chest*smoothstep(-.06,.12,position.z);
   `)
  }
  async function loadAvatar(){
@@ -120,6 +124,7 @@ function buildScene(T){
  const ray=new T.Raycaster(),pointer=new T.Vector2(),look=v(),up=v(0,1,0)
  function hit(e){
   pointer.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
+  if(q<.2)return null
   ray.setFromCamera(pointer,cam)
   return ray.intersectObjects(panels,false)[0]?.object
  }
@@ -180,7 +185,7 @@ function buildScene(T){
   }else slow=0
   if(!paused)t+=dt
   if(!flight)q=paused?target:damp(q,target,6,dt)
-  const reveal=smoothstep(q,.04,.36),e=smoothstep(q,.16,1)
+  const reveal=smoothstep(q,.06,.38),e=smoothstep(q,0,.86)
   const alpha=1-smoothstep(q,.025,.21)
   hero.style.opacity=alpha
   hero.style.visibility=alpha<.01?'hidden':'visible'
@@ -190,21 +195,27 @@ function buildScene(T){
   U.uShock.value=shock<0?-1:t-shock
   U.uTime.value=t;U.uReveal.value=reveal
   const accent=U.uAccent.value.lerp(palette[selected],paused?1:1-Math.exp(-4*dt))
-  U.uBg.value.set(.956,.967,1).lerp(accent,.075)
-  renderer.setClearColor(new T.Color(0xf1f6fc).lerp(new T.Color(0xd7e6fa),reveal))
-  ripple.material.uniforms.uAmt.value=1-smoothstep(q,.03,.30)
+  U.uBg.value.set(.02,.04,.09)
+  renderer.setClearColor(0xf6f9ff)
+  ripple.material.uniforms.uAmt.value=.22*(1-reveal)
   if(canvas.dataset.avatar){
    if(!paused){
     const breath=Math.sin(t*1.46+.19*Math.sin(t*.73))
-    pose.value.x=damp(pose.value.x,pointer.x*.27+.045*Math.sin(t*.83),5,dt)
-    pose.value.y=damp(pose.value.y,-pointer.y*.13+.018*Math.sin(t*1.65),5,dt)
+    pose.value.x=damp(pose.value.x,pointer.x*.38+.27*Math.sin(t*1.08)*Math.cos(t*.32),5,dt)
+    pose.value.y=damp(pose.value.y,-pointer.y*.18+.074*Math.sin(t*1.65)+.045*Math.sin(t*2.92),5,dt)
     pose.value.z=breath
    }
   }
   else {body.position.y=.025*Math.sin(t*2);head.rotation.y=.22*Math.sin(t*.8)}
-  cam.position.set(0,lerp(CAM_TOP,1.7,1-(1-e)**2),10.4*e*e)
-  cam.up.set(0,0,-1).lerp(up,smoothstep(e,0,.6)).normalize()
-  look.set(0,lerp(2,3.1,e*e),0)
+  const narrow=cam.aspect<.94
+  const introZ=narrow?Math.max(4.6,9.4*cam.aspect):7.6
+  cam.position.set(0,lerp(4.45,1.7,e),lerp(introZ,10.4,e))
+  cam.up.copy(up)
+  look.set(0,lerp(narrow?2.97:1.76,3.1,e),0)
+  // Off-axis framing leaves room for the introduction without rotating the model.
+  const framing=(1-e)*(flight?1-flight.k:1)
+  cam.projectionMatrix.elements[8]=narrow?0:-.39*framing
+  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
   rings.forEach((ring,j)=>{
    if(flight||drag)return
    if(focus>=0&&panels[focus].parent===ring){
@@ -217,7 +228,7 @@ function buildScene(T){
    const k=paused||flight?1:smoothstep(t,m.userData.delay*.4,m.userData.delay*.4+1)
    const bump=shock<0?0:Math.exp(-(((t-shock-.93-(2-Math.floor(i/8))*.07)/.16)**2))
    m.position.y=(k-1)*3.2+bump*.35
-   u.uFlash.value=bump;u.uOpacity.value=k
+   m.visible=!!flight||reveal>0;u.uFlash.value=bump;u.uOpacity.value=k*(flight?Math.max(reveal,flight.k):reveal)
    const emphasis=hover===m?1:i===selected?.68:0
    u.uHover.value=paused?emphasis:damp(u.uHover.value,emphasis,10,dt)
    u.uDim.value=damp(u.uDim.value,hover&&hover!==m?1:0,9,dt)
