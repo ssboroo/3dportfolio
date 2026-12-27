@@ -13,11 +13,12 @@ function buildScene(T){
   covers[i].addEventListener('paint',()=>tex.needsUpdate=true)
   panelUniforms(panel).map.value=tex
  })
+ let quality=1,slow=0,stillKey=null
  function resize(){
   cam.aspect=innerWidth/innerHeight
   cam.fov=360/Math.PI*Math.atan(TAN*Math.max(1,1.02/cam.aspect))
   cam.updateProjectionMatrix()
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight)
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(2100000/(innerWidth*innerHeight)))*quality);renderer.setSize(innerWidth,innerHeight)
   dust.material.uniforms.uPx.value=innerHeight/900*renderer.getPixelRatio()
  }
  resize();addEventListener('resize',resize)
@@ -118,8 +119,14 @@ function buildScene(T){
  const hero=$('#hero')
  function draw(now){
   requestAnimationFrame(draw)
-  const dt=Math.min(.09,(now-last)/1000);last=now
+  const dt=Math.min(.4,(now-last)/1000);last=now
   if(modal.open||!launch.hidden)return
+  const key=[target,selected,hover?.userData.index,innerWidth,innerHeight,...rings.map(r=>r.rotation.y)].join('/')
+  if(paused&&!flight&&key===stillKey)return
+  stillKey=paused&&!flight?key:null
+  if(!paused&&dt>.075&&quality>.48){
+   if(++slow>=5){quality*=.76;slow=0;resize()}
+  }else slow=0
   if(!paused)t+=dt
   if(!flight)q=paused?target:damp(q,target,6,dt)
   const reveal=smoothstep(q,.04,.36),e=smoothstep(q,.16,1)
@@ -143,7 +150,7 @@ function buildScene(T){
    if(focus>=0&&panels[focus].parent===ring){
     const a=-panels[focus].rotation.y-ring.rotation.y
     ring.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*(paused?1:1-Math.exp(-5*dt))
-   }else if(!paused)ring.rotation.y+=CFG.speeds[j]*dt*(hover?.12:1)
+   }else if(!paused)ring.rotation.y+=CFG.speeds[j]*dt*(hover ? .12 : 1)
   })
   panels.forEach(m=>{
    const u=panelUniforms(m),i=m.userData.index
