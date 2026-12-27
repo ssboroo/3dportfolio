@@ -13,7 +13,7 @@
 | AI | [rainy_tts](https://github.com/ssboroo/rainy_tts) | Загварчилсан дүрслэл |
 | AI | [rainy_llm](https://github.com/ssboroo/rainy_llm) | Загварчилсан дүрслэл |
 | AI | [Rainyaioffice](https://github.com/ssboroo/Rainyaioffice) | Загварчилсан дүрслэл |
-| AI | [OPENWATCH-MONGOLIA](https://github.com/ssboroo/OPENWATCH-MONGOLIA) | Загварчилсан дүрслэл |
+| AI | [Rainychatbot](https://github.com/ssboroo/Rainychatbot) | Загварчилсан дүрслэл |
 | Software | [Rainymine](https://github.com/ssboroo/Rainymine) | Загварчилсан дүрслэл |
 | Software | [earth-signal](https://github.com/ssboroo/earth-signal) | Загварчилсан дүрслэл |
 | Software | [RainyPDF](https://github.com/ssboroo/RainyPDF) | Лого |
@@ -27,8 +27,8 @@
 | Interactive | [Rainy_island](https://github.com/ssboroo/Rainy_island) | Лого |
 | Interactive | [Morinuraldaan](https://github.com/ssboroo/Morinuraldaan) | Төслийн зураг |
 | Interactive | [Rainydive](https://github.com/ssboroo/Rainydive) | Загварчилсан дүрслэл |
-| Interactive | [oneliveub](https://github.com/ssboroo/oneliveub) | Загварчилсан дүрслэл |
-| Interactive | [Rainy-Teacher](https://github.com/ssboroo/Rainy-Teacher) | Лого |
+| Interactive | [socialtool-store](https://github.com/ssboroo/socialtool-store) | Загварчилсан дүрслэл |
+| Interactive | [mndrop](https://github.com/ssboroo/mndrop) | Загварчилсан дүрслэл |
 | Interactive | [Rainy-pharmacy-AI-kiosk](https://github.com/ssboroo/Rainy-pharmacy-AI-kiosk) | Загварчилсан дүрслэл |
 
 ## 02 / Контент

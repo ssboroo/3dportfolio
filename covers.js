@@ -1,5 +1,5 @@
-const media={"10":"media/RainyPDF.png","16":"media/Ub-delivery-simulator.jpg","18":"media/Rainy_island.png","19":"media/Morinuraldaan.jpg","22":"media/teacher.svg"}
-const websites=[3,4,6,7,9,11,13,14,15,17,18,21,23]
+const media={"10":"media/RainyPDF.png","16":"media/Ub-delivery-simulator.jpg","18":"media/Rainy_island.png","19":"media/Morinuraldaan.jpg"}
+const websites=[3,4,6,7,9,11,13,14,15,17,18,21,22,23]
 const covers=projects.map(([repo,title],i)=>{
  const c=document.createElement('canvas')
  c.width=640;c.height=360
@@ -14,8 +14,7 @@ const covers=projects.map(([repo,title],i)=>{
  const photo=img&&[16,19].includes(i)
  if(photo)g.drawImage(img,0,0,640,360)
  else if(img||[2,5,12,20].includes(i)){
- if(i===22&&img)g.drawImage(img,50,60,540,156)
- else if(img)g.drawImage(img,254,68,132,132)
+ if(img)g.drawImage(img,254,68,132,132)
  else label(title.split(' ').map(w=>w[0]).join('').slice(0,2),254,176,98,accent)
  }else{
  box(0,40,640,230,'#102136')
@@ -30,11 +29,24 @@ const covers=projects.map(([repo,title],i)=>{
  }
  g.strokeStyle=z%4===0?'#fff':accent;g.lineWidth=2;g.stroke()
  }
+ }else if(i===7){
+ for(let k=0;k<4;k++)box(k%2?325:120,60+k*47,255,34,k%2?accent:'#365475')
+ }else if(i===22){
+ box(0,40,640,225,'#f2c9c8')
+ label('BEAUTY',48,148,46,'#572546')
+ label('DROP',48,196,46,'#572546')
+ for(let x=344;x<590;x+=88){
+ box(x,104,70,131,'#af5175')
+ box(x+15,71,40,33,'#68354a')
+ label('B',x+20,183,38)
+ }
  }else if(i===21){
- for(let day=1;day<=28;day++){
- const x=125+((day-1)%7)*68,y=60+Math.floor((day-1)/7)*47
- box(x,y,61,40,[5,13,21].includes(day)?accent:'#203656')
- label(String(day),x+10,y+28,20)
+ label('DIGITAL TOOLS',120,92,28,accent)
+ for(let k=0;k<3;k++){
+ const x=120+k*163
+ box(x,114,148,122,'#203656')
+ label(['</>','▶','⚙'][k],x+46,178,35)
+ box(x+14,201,120,16,accent)
  }
  }else if(i===17){
  for(let row=0;row<5;row++)for(let x=0;x<12;x++)box(135+x*39,73+row*36,27,22,(x+row)%5?accent:'#324970')

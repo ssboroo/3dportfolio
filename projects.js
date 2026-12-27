@@ -42,10 +42,10 @@ const projects = [
   "A shared workspace for teams and AI assistants."
  ],
  [
-  "OPENWATCH-MONGOLIA",
-  "OpenWatch Mongolia",
-  "Нийтийн мэдээллийг локал AI-аар шинжилж, эх сурвалжуудыг харьцуулна.",
-  "Analyze public information with local AI and compare sources."
+  "Rainychatbot",
+  "RAINY Chat",
+  "Facebook, Instagram чатыг нэг дор удирдаж, хариултыг автоматжуулна.",
+  "Manage Facebook and Instagram conversations and automate replies."
  ],
  [
   "Rainymine",
@@ -126,16 +126,16 @@ const projects = [
   "Windows application with an offline Whisper bundle · Alpha."
  ],
  [
-  "oneliveub",
-  "One Live Hub",
-  "Спортын тэмцээний тов, эхлэх хугацаа, тамирчдын мэдээллийг нэг хуанлиас харна.",
-  "Explore upcoming competitions, countdowns and athlete profiles in one sports calendar."
+  "socialtool-store",
+  "socialtool.store",
+  "Дижитал хэрэгсэл хайж, видео заавар үзээд захиалах монгол онлайн дэлгүүр.",
+  "Browse digital tools, watch video guides and place orders in a Mongolian storefront."
  ],
  [
-  "Rainy-Teacher",
-  "Багшийн Туслах",
-  "Ангийн бүртгэл, ирц, дүн, шалгалтын материалыг интернэтгүйгээр удирдана.",
-  "Manage classes, attendance, grades and exam materials offline on Windows."
+  "mndrop",
+  "Beauty Drop Mongolia",
+  "Гоо сайхны шинэ цувралыг 3D орчинд гүйлгэн үзэх хоёр хэлтэй дэлгүүр.",
+  "Swipe through limited beauty collections in a bilingual 3D storefront."
  ],
  [
   "Rainy-pharmacy-AI-kiosk",

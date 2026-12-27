@@ -18,4 +18,3 @@ Three.js r160 (THREE-LICENSE.txt). Санааны эхлэл [xlDuarte/web3d](ht
 - [Ub-delivery-simulator](https://github.com/ssboroo/Ub-delivery-simulator/blob/main/previews/drive.jpg)
 - [Rainy_island](https://github.com/ssboroo/Rainy_island/blob/main/public/favicon.png)
 - [Morinuraldaan](https://github.com/ssboroo/Morinuraldaan/blob/main/docs/gameplay.jpg)
-- [Rainy-Teacher](https://github.com/ssboroo/Rainy-Teacher/blob/main/assets/rainy_teacher_logo.svg)
