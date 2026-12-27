@@ -1,8 +1,8 @@
 // The scene's numbers. Distances are in metres (the designer is 3.96 m tall), angles in radians.
 const CFG = {
   rings: 3, perRing: 8,                 // 3 × 8 = 24 canvases per world, stacked around the designer
-  R: 12, arcGap: 0.07, ringGap: 0.9, baseY: 0.25, aspect: 1.6,
-  speeds: [0.030, -0.026, 0.034],      // rad/s, alternating directions
+  R: 12, arcGap: 0.07, ringGap: 0.9, baseY: 0.25, aspect: 16/9,
+  speeds: [0.016, -0.014, 0.018],      // rad/s, alternating directions
   camEnd: { y: 1.7, z: 10.4, lookY: 3.1 },
   // Gabriel as a MetaPerson avatar, one outfit per world (blue: automotive, red: industrial); both share the rig and
   // the idle (Mixamo "Breathing Idle", retargeted: curves only, 30 fps, loops)
@@ -97,6 +97,7 @@ void main(){
   col = col * (1.0 + 0.25 * uFlash) + uGlow * 0.30 * uFlash;    // the shockwave passing under the ring
   float f = (1.0 - exp(-dist * 0.011)) * uReveal * 0.75;
   col = mix(col, uFog + uGlow * 0.10, f);
+  col=mix(mix(col,vec3(.95,.97,1.),.64),col,uReveal);
   a *= smoothstep(0.25, 1.6, dist);
   gl_FragColor = vec4(col, a * uOpacity);
 }`;
@@ -189,7 +190,10 @@ void main(){
 
   float dist = length(cameraPosition - vW);
   col = mix(col, sky(-V), 1.0 - exp(-dist * 0.013));
-  gl_FragColor = vec4(mix(uBg, col, uReveal), 1.0);
+  float ridge=clamp(dot(col,vec3(.25,.6,.15))*1.65,0.,1.);
+  vec3 stone=mix(vec3(.31,.42,.59),vec3(.94,.97,1.),ridge);
+  stone=mix(stone,vec3(.87,.92,.98),smoothstep(6.,44.,dist)*.76);
+  gl_FragColor = vec4(mix(uBg,stone,uReveal),1.);
 }`;
 
 const RIPPLE_VS = /*glsl:ripple_vs*/`
@@ -226,7 +230,7 @@ uniform vec3 uCore;
 varying vec3 vDir;
 ${NOISE}
 ${SKY}
-void main(){ gl_FragColor = vec4(mix(uBg, sky(normalize(vDir)), uReveal), 1.0); }`;
+void main(){ gl_FragColor = vec4(mix(uBg,mix(vec3(.99,.99,1.),vec3(.55,.75,.98),smoothstep(-.1,.65,normalize(vDir).y)),uReveal), 1.0); }`;
 
 const DUST_VS = /*glsl:dust_vs*/`
 attribute float aSeed;

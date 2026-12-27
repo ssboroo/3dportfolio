@@ -64,7 +64,11 @@ function details(i){
  select(i)
  const [,title,mn,english]=projects[selected]
  article.innerHTML='<div id="detail"><small>'+group(selected)+' / '+$('#count').textContent+'</small><h2>'+title+'</h2><p>'+(en?english:mn)+'</p><h3>'+tr('Ашигласан технологи','Technology')+'</h3>'+tags(selected)+'</div>'
- $('#detail').prepend(covers[selected])
+ const screen=new Image(),poster=covers[selected]
+ screen.alt=title
+ screen.onerror=()=>screen.replaceWith(poster)
+ screen.src=media[selected]
+ $('#detail').prepend(screen)
  const nav=document.createElement('nav')
  for(const [label,action] of [['←',()=>details(selected-1)],[tr('Бүх бүтээл','All projects'),gallery],['→',()=>details(selected+1)]]){
   const b=document.createElement('button')
@@ -96,7 +100,7 @@ function gallery(){
     if(!terms.includes(query.trim().toLowerCase()))return
     hits++;shown++
     const b=document.createElement('button')
-    b.innerHTML='<b>'+p[1]+'</b>'+tags(i+k)
+    b.ariaLabel=p[1];b.title=p[0].join(' · ')
     b.prepend(covers[i+k]);b.onclick=()=>details(i+k);grid.append(b)
    })
    if(shown)list.append(h,grid)

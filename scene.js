@@ -10,7 +10,7 @@ function buildScene(T){
  panels.forEach((panel,i)=>{
   const tex=new T.CanvasTexture(covers[i])
   tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
-  covers[i].addEventListener('paint',()=>tex.needsUpdate=true)
+
   panelUniforms(panel).map.value=tex
  })
  let quality=1,slow=0,stillKey=null
@@ -68,6 +68,23 @@ function buildScene(T){
  part(head,0,0,.185,.49,.39,.41,black)
  part(head,0,.06,.55,.36,.024,.065,cyan)
  // Baked shading from the supplied GLB. Keep the suit until both assets are ready.
+ const pose={value:v()}
+ // Deform in model space (metres), with a smooth neck joint and planted feet.
+ function animateSuit(shader){
+  shader.uniforms.uPose=pose
+  shader.vertexShader='uniform vec3 uPose;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   vec3 transformed=position;
+   float chest=smoothstep(.98,1.39,position.y)*(1.-smoothstep(1.49,1.67,position.y));
+   float neck=smoothstep(1.52,1.68,position.y);
+   vec3 p=position-vec3(0.,1.59,0.);
+   vec2 a=uPose.xy*neck;
+   p.xz=mat2(cos(a.x),-sin(a.x),sin(a.x),cos(a.x))*p.xz;
+   p.yz=mat2(cos(a.y),sin(a.y),-sin(a.y),cos(a.y))*p.yz;
+   transformed=p+vec3(0.,1.59,0.);
+   transformed.y+=uPose.z*.006*smoothstep(1.08,1.46,position.y);
+   transformed.z+=uPose.z*.008*chest*smoothstep(-.06,.12,position.z);
+  `)
+ }
  async function loadAvatar(){
   const [data,map]=await Promise.all([
    fetch('assets/avatar.bin').then(r=>{
@@ -87,6 +104,7 @@ function buildScene(T){
   map.colorSpace=T.SRGBColorSpace
   map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
   const model=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
+  model.material.onBeforeCompile=animateSuit
   model.scale.setScalar(4.1/1.9)
   model.position.y=-2.01
   avatar.clear()
@@ -129,7 +147,7 @@ function buildScene(T){
    canvas.title=hover?projects[hover.userData.index][1]:''
   }
  }
- canvas.onpointerleave=()=>{hover=null}
+ canvas.onpointerleave=()=>{hover=null;pointer.set(0,0)}
  canvas.onpointercancel=()=>{drag=null}
  canvas.onpointerup=()=>{
   const d=drag;drag=null
@@ -168,10 +186,17 @@ function buildScene(T){
   if(q<.88)shock=-1
   U.uShock.value=shock<0?-1:t-shock
   U.uTime.value=t;U.uReveal.value=reveal
-  U.uBg.value.setScalar(.098).lerp(U.uFog.value,reveal)
-  renderer.setClearColor(new T.Color(0x191919).lerp(new T.Color(0x05080f),reveal))
+  U.uBg.value.set(.945,.964,.99)
+  renderer.setClearColor(new T.Color(0xf1f6fc).lerp(new T.Color(0xd7e6fa),reveal))
   ripple.material.uniforms.uAmt.value=1-smoothstep(q,.03,.30)
-  if(canvas.dataset.avatar)avatar.rotation.y=.12*Math.sin(t*.6)
+  if(canvas.dataset.avatar){
+   if(!paused){
+    const breath=Math.sin(t*1.46+.19*Math.sin(t*.73))
+    pose.value.x=damp(pose.value.x,pointer.x*.27+.045*Math.sin(t*.83),5,dt)
+    pose.value.y=damp(pose.value.y,-pointer.y*.13+.018*Math.sin(t*1.65),5,dt)
+    pose.value.z=breath
+   }
+  }
   else {body.position.y=.025*Math.sin(t*2);head.rotation.y=.22*Math.sin(t*.8)}
   cam.position.set(0,lerp(CAM_TOP,1.7,1-(1-e)**2),10.4*e*e)
   cam.up.set(0,0,-1).lerp(up,smoothstep(e,0,.6)).normalize()
