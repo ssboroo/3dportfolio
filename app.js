@@ -108,7 +108,7 @@ function gallery(){
     b.ariaLabel=p[1];b.title=p[0].join(' · ')
     const caption=document.createElement('b')
     caption.textContent=p[1];b.append(caption)
-    b.prepend(covers[i+k]);b.onclick=()=>details(i+k);grid.append(b)
+    b.prepend(covers[i+k]);b.onclick=()=>window.openProject?window.openProject(i+k):details(i+k);grid.append(b)
    })
    if(shown)list.append(h,grid)
   }

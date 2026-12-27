@@ -130,7 +130,7 @@ varying vec3 vW; varying vec3 vN;
 void main(){ vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`;
 const MOUNT_FS = /*glsl:mount_fs*/`
 uniform sampler2D uRock; uniform vec4 uHole;
-uniform vec3 uAccent; uniform vec3 uLightDir; uniform vec3 uGlow; uniform vec3 uFog; uniform vec3 uBg; uniform float uReveal; uniform float uTime;
+uniform vec3 uLightFrom; uniform vec3 uAccent; uniform vec3 uLightDir; uniform vec3 uGlow; uniform vec3 uFog; uniform vec3 uBg; uniform float uReveal; uniform float uTime;
 uniform vec3 uCore; uniform vec3 uAmb; uniform float uShock; uniform float uShockSpeed;
 varying vec3 vW; varying vec3 vN;
 ${NOISE}
@@ -200,6 +200,8 @@ void main(){
   granite=mix(granite,vec3(.95,.97,1.),smoothstep(18.,64.,dist));
   // Soft contact shadows on the flat summit under the two soles.
   vec2 sole=vec2(abs(vW.x)-.328-.12*vW.z,vW.z-.02)/vec2(.16,.34);
+  float spill=exp(-.14*dot(vW.xz,vW.xz))*(.25+.75*max(0.,dot(n,uLightFrom)));
+  granite=mix(granite,granite*.72+uAccent*.52,spill);
   granite*=1.-.48*exp(-dot(sole,sole));
   gl_FragColor=vec4(mix(uBg,granite,uReveal),1.);
 }`;
@@ -233,7 +235,7 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const DOME_FS = /*glsl:dome_fs*/`
-uniform vec3 uAccent; uniform vec3 uLightDir; uniform vec3 uGlow; uniform vec3 uFog; uniform vec3 uBg; uniform float uReveal; uniform float uTime;
+uniform vec3 uLightFrom; uniform vec3 uAccent; uniform vec3 uLightDir; uniform vec3 uGlow; uniform vec3 uFog; uniform vec3 uBg; uniform float uReveal; uniform float uTime;
 uniform vec3 uCore;
 varying vec3 vDir;
 ${NOISE}
@@ -377,7 +379,7 @@ function buildWorld(scene             , renderer                     , U        
   texLoader.load('assets/rock.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; rockTex.value = t; loaded(true); },undefined,()=>loaded(false));
   const stone = (vs        , hole               , extra                                 = {}) => new THREE.ShaderMaterial({
     vertexShader: vs, fragmentShader: MOUNT_FS,
-    uniforms: { uRock: rockTex, uHole: { value: hole }, uLightDir: U.uLightDir, uGlow: U.uGlow, uFog: U.uFog, uAccent: U.uAccent, uBg: U.uBg, uReveal: U.uReveal, uTime: U.uTime, uCore: U.uCore, uAmb: U.uAmb, uShock: U.uShock, uShockSpeed: U.uShockSpeed, ...extra },
+    uniforms: { uRock: rockTex, uHole: { value: hole }, uLightDir: U.uLightDir, uGlow: U.uGlow, uFog: U.uFog, uLightFrom: U.uLightFrom, uAccent: U.uAccent, uBg: U.uBg, uReveal: U.uReveal, uTime: U.uTime, uCore: U.uCore, uAmb: U.uAmb, uShock: U.uShock, uShockSpeed: U.uShockSpeed, ...extra },
   });
   { // the plain around it: same stone, same light, a hole where the mountain's footprint sits
     const g = new THREE.PlaneGeometry(460, 460, 160, 160); g.rotateX(-Math.PI / 2);
@@ -395,7 +397,7 @@ function buildWorld(scene             , renderer                     , U        
 
   const dome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 20), new THREE.ShaderMaterial({
     vertexShader: DOME_VS, fragmentShader: DOME_FS, side: THREE.BackSide, depthWrite: false,
-    uniforms: { uLightDir: U.uLightDir, uGlow: U.uGlow, uFog: U.uFog, uAccent: U.uAccent, uBg: U.uBg, uReveal: U.uReveal, uTime: U.uTime, uCore: U.uCore },
+    uniforms: { uLightDir: U.uLightDir, uGlow: U.uGlow, uFog: U.uFog, uLightFrom: U.uLightFrom, uAccent: U.uAccent, uBg: U.uBg, uReveal: U.uReveal, uTime: U.uTime, uCore: U.uCore },
   }));
   dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 

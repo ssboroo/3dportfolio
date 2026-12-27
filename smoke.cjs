@@ -1,13 +1,13 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict')
 const THREE=require('./three.min.js')
-let world,frame
-THREE.WebGLRenderer=class{setClearColor(){} capabilities={getMaxAnisotropy:()=>1};getPixelRatio(){return 1}setPixelRatio(){} setSize(){} render(s){world=s}}
+let world,frame,camera
+THREE.WebGLRenderer=class{setClearColor(){} capabilities={getMaxAnisotropy:()=>1};getPixelRatio(){return 1}setPixelRatio(){} setSize(){} render(s,c){world=s;camera=c}}
 const noop=()=>{}
 const context=new Proxy({},{get:()=>noop})
-const el=()=>({dataset:{},style:{},addEventListener:noop,getContext:()=>context,append:noop,prepend:noop,replaceChildren:noop,showModal:noop,close:noop})
+const el=()=>({dataset:{},style:{},addEventListener(k,f){this[k+"Event"]=f},getContext:()=>context,append:noop,prepend:noop,replaceChildren:noop,showModal:noop,close:noop})
 const elements={}
 THREE.TextureLoader=class{load(){} async loadAsync(path){assert.ok(fs.existsSync(path));return new THREE.Texture()}}
-const env={fetch:path=>path==='assets/avatar.bin'?Promise.resolve({ok:true,arrayBuffer:()=>Uint8Array.from(fs.readFileSync(path)).buffer}):new Promise(noop),window:{},launch:{hidden:true},clearInterval,THREE,assert,document:{querySelector:k=>elements[k]??=el(),createElement:el,documentElement:{}},matchMedia:()=>({matches:false}),Image:class{},innerWidth:1280,innerHeight:800,devicePixelRatio:1,requestAnimationFrame:fn=>{frame=fn},addEventListener:noop,console}
+const env={fetch:path=>path.endsWith('.bin')?Promise.resolve({ok:true,arrayBuffer:()=>Uint8Array.from(fs.readFileSync(path)).buffer}):new Promise(noop),window:{},launch:{hidden:true},clearInterval,THREE,assert,document:{body:{classList:{add:noop,remove:noop}},querySelector:k=>elements[k]??=el(),createElement:el,documentElement:{}},matchMedia:()=>({matches:false}),Image:class{},innerWidth:1280,innerHeight:800,devicePixelRatio:1,requestAnimationFrame:fn=>{frame=fn},addEventListener:noop,console}
 vm.createContext(env)
 for(const f of ['language','projects','covers','app','world','scene'])vm.runInContext(fs.readFileSync(f+'.js','utf8'),env)
 let cards=0
@@ -42,7 +42,7 @@ setImmediate(()=>{
  assert.equal(g.index.count,180000)
  assert.equal(g.attributes.uv.count,g.attributes.position.count)
  assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
- const shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader}
+ const shader={uniforms:{},fragmentShader:THREE.ShaderLib.basic.fragmentShader,vertexShader:THREE.ShaderLib.basic.vertexShader}
  avatar.children[0].material.onBeforeCompile(shader)
  assert.ok(shader.vertexShader.includes("uHeel"))
  const rings=world.children.filter(o=>o.children.length===8&&o.children[0].userData.index!==undefined)
@@ -70,5 +70,43 @@ setImmediate(()=>{
  }
  assert.ok(still>260&&left>.06&&right>.05)
  console.log("Scroll response, grounded soles and independent heel motion passed")
+ assert.ok(g.attributes.sleeve.array.some(w=>w===255))
+ const dialog=elements.dialog
+ dialog.showModal=()=>dialog.open=true
+ dialog.close=()=>{dialog.open=false;dialog.closeEvent()}
+ const {uGesture,uLightFrom}=shader.uniforms
+ assert.ok(!shader.fragmentShader.includes("uEyes"))
+ for(let i=0;i<24;i++){
+  env.innerWidth=i%2?390:1440
+  env.innerHeight=i%2?844:900
+  camera.aspect=env.innerWidth/env.innerHeight
+  env.window.openProject(i)
+  let maxRaise=0
+  for(let k=0;k<64&&!dialog.open;k++){
+   frame(now+=50)
+   if(uGesture.value.x>.99&&maxRaise<.99){
+    const card=world.children.find(o=>o.renderOrder===3&&o.isMesh)
+    assert.ok(card.visible)
+    assert.equal(card.material.uniforms.map.value,rings[Math.floor(i/8)].children[i%8].material.uniforms.map.value)
+    assert.equal(Math.sign(card.position.x),uGesture.value.y)
+    camera.updateMatrixWorld()
+    for(const dx of [-1.56,1.56]){
+     const point=card.position.clone()
+     point.x+=dx
+     point.project(camera)
+     assert.ok(Math.abs(point.x)<1&&Math.abs(point.y)<1)
+    }
+   }
+   maxRaise=Math.max(maxRaise,uGesture.value.x)
+   assert.ok(camera.position.toArray().every(Number.isFinite))
+  }
+  assert.ok(maxRaise>.99&&dialog.open)
+  assert.equal(vm.runInContext('selected',env),i)
+  assert.ok(Math.abs(uLightFrom.value.length()-1)<.001)
+  dialog.close()
+  for(let k=0;k<30;k++)frame(now+=50)
+  assert.equal(uGesture.value.x,0)
+ }
+ console.log('All 24 gestures, camera returns, project selections, original eyes and light uniforms passed')
  console.log('Avatar loaded, UV and triangle indices valid')
 })
