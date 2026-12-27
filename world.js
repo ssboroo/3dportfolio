@@ -196,7 +196,7 @@ void main(){
   vec3 granite=mix(vec3(.18,.27,.45),vec3(.94,.98,1.),relief);
   granite=mix(granite,vec3(.86,.92,.98),smoothstep(5.,22.,dist)*.93);
   granite=mix(granite,vec3(.95,.97,1.),smoothstep(18.,64.,dist));
-  gl_FragColor=vec4(granite,1.);
+  gl_FragColor=vec4(mix(uBg,granite,uReveal),1.);
 }`;
 
 const RIPPLE_VS = /*glsl:ripple_vs*/`
@@ -239,7 +239,7 @@ void main(){
   vec3 dusk=sky(dir)+vec3(.026,.043,.102);
   dusk+=uAccent*.20*exp(-band*band*22.);
   vec3 frost=mix(vec3(.95,.97,1.),vec3(.64,.81,1.),smoothstep(0.,.56,dir.y));
-  gl_FragColor=vec4(frost+.05*dusk,1.);
+  gl_FragColor=vec4(mix(uBg,frost+.05*dusk,uReveal),1.);
 }`;
 
 const DUST_VS = /*glsl:dust_vs*/`

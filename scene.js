@@ -124,7 +124,7 @@ function buildScene(T){
  const ray=new T.Raycaster(),pointer=new T.Vector2(),look=v(),up=v(0,1,0)
  function hit(e){
   pointer.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
-  if(q<.2)return null
+
   ray.setFromCamera(pointer,cam)
   return ray.intersectObjects(panels,false)[0]?.object
  }
@@ -185,7 +185,7 @@ function buildScene(T){
   }else slow=0
   if(!paused)t+=dt
   if(!flight)q=paused?target:damp(q,target,6,dt)
-  const reveal=smoothstep(q,.06,.38),e=smoothstep(q,0,.86)
+  const reveal=smoothstep(q,.06,.38),e=smoothstep(q,.16,1)
   const alpha=1-smoothstep(q,.025,.21)
   hero.style.opacity=alpha
   hero.style.visibility=alpha<.01?'hidden':'visible'
@@ -195,7 +195,7 @@ function buildScene(T){
   U.uShock.value=shock<0?-1:t-shock
   U.uTime.value=t;U.uReveal.value=reveal
   const accent=U.uAccent.value.lerp(palette[selected],paused?1:1-Math.exp(-4*dt))
-  U.uBg.value.set(.02,.04,.09)
+  U.uBg.value.set(.965,.978,1.)
   renderer.setClearColor(0xf6f9ff)
   ripple.material.uniforms.uAmt.value=.22*(1-reveal)
   if(canvas.dataset.avatar){
@@ -207,15 +207,9 @@ function buildScene(T){
    }
   }
   else {body.position.y=.025*Math.sin(t*2);head.rotation.y=.22*Math.sin(t*.8)}
-  const narrow=cam.aspect<.94
-  const introZ=narrow?Math.max(4.6,9.4*cam.aspect):7.6
-  cam.position.set(0,lerp(4.45,1.7,e),lerp(introZ,10.4,e))
-  cam.up.copy(up)
-  look.set(0,lerp(narrow?2.97:1.76,3.1,e),0)
-  // Off-axis framing leaves room for the introduction without rotating the model.
-  const framing=(1-e)*(flight?1-flight.k:1)
-  cam.projectionMatrix.elements[8]=narrow?0:-.39*framing
-  cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert()
+  cam.position.set(0,lerp(CAM_TOP,1.7,1-(1-e)**2),10.4*e*e)
+  cam.up.set(0,0,-1).lerp(up,smoothstep(e,0,.6)).normalize()
+  look.set(0,lerp(2,3.1,e*e),0)
   rings.forEach((ring,j)=>{
    if(flight||drag)return
    if(focus>=0&&panels[focus].parent===ring){
@@ -228,7 +222,7 @@ function buildScene(T){
    const k=paused||flight?1:smoothstep(t,m.userData.delay*.4,m.userData.delay*.4+1)
    const bump=shock<0?0:Math.exp(-(((t-shock-.93-(2-Math.floor(i/8))*.07)/.16)**2))
    m.position.y=(k-1)*3.2+bump*.35
-   m.visible=!!flight||reveal>0;u.uFlash.value=bump;u.uOpacity.value=k*(flight?Math.max(reveal,flight.k):reveal)
+   u.uFlash.value=bump;u.uOpacity.value=k
    const emphasis=hover===m?1:i===selected?.68:0
    u.uHover.value=paused?emphasis:damp(u.uHover.value,emphasis,10,dt)
    u.uDim.value=damp(u.uDim.value,hover&&hover!==m?1:0,9,dt)
