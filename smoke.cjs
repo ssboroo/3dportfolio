@@ -44,7 +44,7 @@ setImmediate(()=>{
  assert.ok(g.index.array.every(i=>i<g.attributes.position.count))
  const shader={uniforms:{},vertexShader:THREE.ShaderLib.basic.vertexShader}
  avatar.children[0].material.onBeforeCompile(shader)
- assert.ok(shader.vertexShader.includes("uStep"))
+ assert.ok(shader.vertexShader.includes("uHeel"))
  const rings=world.children.filter(o=>o.children.length===8&&o.children[0].userData.index!==undefined)
  assert.equal(rings.length,3)
  const spin=deltaY=>{
@@ -56,10 +56,19 @@ setImmediate(()=>{
  const slow=spin(100),fast=spin(500),reverse=spin(-900)
  assert.ok(fast.every((d,i)=>Math.abs(d)>Math.abs(slow[i])&&reverse[i]*d<0))
  assert.ok(fast[0]*fast[1]<0&&fast[1]*fast[2]<0)
- const step=shader.uniforms.uStep.value
- frame(640);assert.ok(step.x===1&&step.z>.95)
- for(let k=1;k<=20;k++)frame(640+k*200)
- assert.ok(step.x===-1&&step.z>.95)
- console.log("Scroll velocity, direction and alternating steps passed")
+ g.computeBoundingBox()
+ const model=avatar.children[0]
+ assert.ok(Math.abs(avatar.position.y+model.position.y+model.scale.y*g.boundingBox.min.y)<.001)
+ const heel=shader.uniforms.uHeel.value
+ let still=0,left=0,right=0
+ for(let k=0;k<320;k++){
+  frame(now+=100)
+  assert.ok(heel.x>=0&&heel.y>=0&&heel.x*heel.y===0)
+  assert.ok(Math.max(heel.x,heel.y)<=.062)
+  if(heel.x+heel.y===0)still++
+  left=Math.max(left,heel.x);right=Math.max(right,heel.y)
+ }
+ assert.ok(still>260&&left>.06&&right>.05)
+ console.log("Scroll response, grounded soles and independent heel motion passed")
  console.log('Avatar loaded, UV and triangle indices valid')
 })

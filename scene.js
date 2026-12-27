@@ -71,20 +71,22 @@ function buildScene(T){
  part(head,0,0,.185,.49,.39,.41,black)
  part(head,0,.06,.55,.36,.024,.065,cyan)
  // Baked shading from the supplied GLB. Keep the suit until both assets are ready.
- const pose={value:v()},step={value:v()}
- // Alternate short steps. Each shoe rises, plants, then returns before the next step.
+ const pose={value:v()},heel={value:new T.Vector2()}
+ // Quiet standing, with brief, unevenly spaced heel releases.
  function footwork(time){
-  const cycle=time%8,phase=cycle%4,side=cycle<4?1:-1
-  const advance=smoothstep(phase,.25,1.05)-smoothstep(phase,2.15,2.95)
-  const lift=Math.sin(Math.PI*clamp((phase-.25)/.8,0,1))**2+
-             Math.sin(Math.PI*clamp((phase-2.15)/.8,0,1))**2
-  step.value.set(side,advance,lift)
+  const phase=time%32
+  function release(start,rise,settle){
+   const u=phase-start
+   return smoothstep(u,0,rise)*(1-smoothstep(u,rise,rise+settle))
+  }
+  heel.value.set(.061*release(4.1,.63,.94)+.042*release(26,.55,.8),
+                 .052*release(16.3,.72,1.08))
  }
  // Deform in model space (metres), with a smooth neck joint and planted feet.
  function animateSuit(shader){
   shader.uniforms.uPose=pose
-  shader.uniforms.uStep=step
-  shader.vertexShader='uniform vec3 uPose,uStep;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.uniforms.uHeel=heel
+  shader.vertexShader='uniform vec3 uPose; uniform vec2 uHeel;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    vec3 transformed=position;
    float chest=smoothstep(.98,1.39,position.y)*(1.-smoothstep(1.49,1.67,position.y));
    float neck=smoothstep(1.52,1.68,position.y);
@@ -97,23 +99,21 @@ function buildScene(T){
    float turn=uPose.x*.32*smoothstep(.95,1.48,position.y);
    transformed.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*transformed.xz;
 
-   transformed.y+=uPose.z*.015*smoothstep(1.08,1.46,position.y);
-   transformed.z+=uPose.z*.019*chest*smoothstep(-.06,.12,position.z);
-   // Two equal leg segments. Compute knee bend from the target ankle distance.
+   transformed.y+=uPose.z*.009*smoothstep(1.08,1.46,position.y);
+   transformed.z+=uPose.z*.011*chest*smoothstep(-.06,.12,position.z);
+   // Pivot around the ball of the foot. Front soles, hands and pelvis stay fixed.
+   float angle=position.x>0.?uHeel.x:uHeel.y;
    float y=position.y;
-   float side=uStep.x;
-   float leg=smoothstep(.0,.046,side*position.x)*(1.-smoothstep(.76,.98,y));
-   float forward=.14*uStep.y;
-   float lift=.052*uStep.z+.012*uStep.y;
-   float bend=sqrt(max(.0,.21*.21-.25*((.42-lift*.5)*(.42-lift*.5)+.25*forward*forward)));
-   float ankle=1.-smoothstep(.13,.54,y);
-   float knee=smoothstep(.13,.54,y)*(1.-smoothstep(.54,.97,y));
-   transformed.z+=leg*(ankle*forward+knee*(forward*.5+2.*bend));
-   transformed.y+=leg*(ankle*lift+knee*(lift*.5+bend*forward/.42));
-   transformed.x+=leg*side*.043*uStep.y*(ankle+.55*knee);
-   float sleeve=smoothstep(.21,.28,abs(position.x))*smoothstep(.73,.84,y)*(1.-smoothstep(.86,1.46,y));
-   transformed.z-=sleeve*sign(position.x)*side*.070*uStep.y;
-
+   float sole=1.-smoothstep(.10,.21,y);
+   float back=max(.072-position.z,0.);
+   float pivot=angle*(1.-smoothstep(.035,.072,position.z));
+   float raise=back*sin(pivot)+(.006-y)*(1.-cos(pivot));
+   float reach=(y-.006)*sin(pivot)+back*(1.-cos(pivot));
+   float shin=1.-smoothstep(.12,.52,y);
+   float knee=smoothstep(.14,.5,y)*(1.-smoothstep(.5,.86,y));
+   float trouser=1.-smoothstep(.18,.23,abs(position.x));
+   transformed.y+=mix(angle*trouser*(.13*shin+.06*knee),raise,sole);
+   transformed.z+=mix(angle*trouser*(.10*shin+.36*knee),reach,sole);
   `)
  }
  async function loadAvatar(){
@@ -137,7 +137,7 @@ function buildScene(T){
   const model=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
   model.material.onBeforeCompile=animateSuit
   model.scale.setScalar(4.1/1.9)
-  model.position.y=-2.01
+  model.position.y=-avatar.position.y
   avatar.clear()
   avatar.add(model)
   stillKey=null

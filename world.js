@@ -198,6 +198,9 @@ void main(){
   vec3 granite=mix(vec3(.18,.27,.45),vec3(.94,.98,1.),relief);
   granite=mix(granite,vec3(.86,.92,.98),smoothstep(5.,22.,dist)*.93);
   granite=mix(granite,vec3(.95,.97,1.),smoothstep(18.,64.,dist));
+  // Soft contact shadows on the flat summit under the two soles.
+  vec2 sole=vec2(abs(vW.x)-.328-.12*vW.z,vW.z-.02)/vec2(.16,.34);
+  granite*=1.-.48*exp(-dot(sole,sole));
   gl_FragColor=vec4(mix(uBg,granite,uReveal),1.);
 }`;
 
