@@ -67,6 +67,34 @@ function buildScene(T){
  part(head,0,0,0,.5,.52,.48,silver)
  part(head,0,0,.185,.49,.39,.41,black)
  part(head,0,.06,.55,.36,.024,.065,cyan)
+ // Baked shading from the supplied GLB. Keep the suit until both assets are ready.
+ async function loadAvatar(){
+  const [data,map]=await Promise.all([
+   fetch('assets/avatar.bin').then(r=>{
+    if(!r.ok)throw Error('Avatar geometry '+r.status)
+    return r.arrayBuffer()
+   }),
+   new T.TextureLoader().loadAsync('assets/avatar.webp')
+  ])
+  // Little-endian vertex count, signed XYZ at 1/16000, normalized UV, triangle indices.
+  const n=new DataView(data).getUint32(0,true),offset=4+10*n
+  if(!n||n>65535||offset>=data.byteLength||(data.byteLength-offset)%6)throw Error('Invalid avatar')
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(data,4,3*n),x=>x/16000),3))
+  geo.setAttribute('uv',new T.BufferAttribute(new Uint16Array(data,4+6*n,2*n),2,true))
+  geo.setIndex(new T.BufferAttribute(new Uint16Array(data,offset),1))
+  map.flipY=false
+  map.colorSpace=T.SRGBColorSpace
+  map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+  const model=new T.Mesh(geo,new T.MeshBasicMaterial({map,side:T.DoubleSide}))
+  model.scale.setScalar(4.1/1.9)
+  model.position.y=-2.01
+  avatar.clear()
+  avatar.add(model)
+  stillKey=null
+  canvas.dataset.avatar='ready'
+ }
+ loadAvatar().catch(error=>console.warn('Using fallback suit',error))
  let target=0,q=0,last=0,t=0,drag=null,hover=null,flight=null,shock=-1,focus=-1
  const ray=new T.Raycaster(),pointer=new T.Vector2(),look=v(),up=v(0,1,0)
  function hit(e){
@@ -143,7 +171,8 @@ function buildScene(T){
   U.uBg.value.setScalar(.098).lerp(U.uFog.value,reveal)
   renderer.setClearColor(new T.Color(0x191919).lerp(new T.Color(0x05080f),reveal))
   ripple.material.uniforms.uAmt.value=1-smoothstep(q,.03,.30)
-  body.position.y=.025*Math.sin(t*2);head.rotation.y=.22*Math.sin(t*.8)
+  if(canvas.dataset.avatar)avatar.rotation.y=.12*Math.sin(t*.6)
+  else {body.position.y=.025*Math.sin(t*2);head.rotation.y=.22*Math.sin(t*.8)}
   cam.position.set(0,lerp(CAM_TOP,1.7,1-(1-e)**2),10.4*e*e)
   cam.up.set(0,0,-1).lerp(up,smoothstep(e,0,.6)).normalize()
   look.set(0,lerp(2,3.1,e*e),0)
