@@ -101,6 +101,7 @@ function gallery(){
     if(!terms.includes(query.trim().toLowerCase()))return
     hits++;shown++
     const b=document.createElement('button')
+    b.style.setProperty?.("--project",hues[i+k])
     b.ariaLabel=p[1];b.title=p[0].join(' · ')
     const caption=document.createElement('b')
     caption.textContent=p[1];b.append(caption)

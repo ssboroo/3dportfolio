@@ -1,4 +1,5 @@
 <!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" href="assets/manrope.ttf" as="font" type="font/ttf" crossorigin>
 <title>RAINY — 24 бүтээл</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#eefaff;background:radial-gradient(ellipse at 68% 55%,#217ca2,#08233e 36%,#030815 72%);height:100dvh;font:15px Arial,sans-serif}
@@ -103,13 +104,26 @@ section button b{display:block;padding:14px 16px 16px;font-size:clamp(16px,2vw,2
 section button b:after{content:'↗';float:right;color:#355ae0}
 @media(max-width:650px){#headline{font-size:6.8vw}#left{top:69%;padding:10px}}
 @media(max-height:680px){#left,#right{display:none}}
+@font-face{font-family:Manrope;font-weight:700;font-display:swap;src:url(assets/manrope.ttf) format("truetype")}
+h1,#detail h2,section button b,#contact a,#all,#open{font-family:Manrope,Arial,sans-serif;font-weight:700;letter-spacing:-.035em}
+#contact{display:flex;position:absolute;left:50%;transform:translateX(-50%);gap:8px;white-space:nowrap}
+#contact a{background:#fff;color:#15233f;border:1px solid #d9e4f7;font-size:14px;padding:11px 16px;box-shadow:0 3px 16px #17295410}
+#contact a::before{content:'';display:inline-block;width:8px;height:8px;background:#883cff;border-radius:50%;margin-right:8px;box-shadow:0 0 10px #aa65ff}
+#contact a+a::before{background:#008bfc;box-shadow:0 0 9px #4fe1ff}
+#contact a:hover,#contact a:focus-visible{border-color:#536aff;color:#223fe0}
+section button{box-shadow:0 5px 20px hsl(var(--project) 100% 45% / .15)}
+section button:hover,section button:focus-visible{box-shadow:0 0 0 2px hsl(var(--project) 100% 58%),0 8px 26px hsl(var(--project) 100% 54% / .4)}
+section button b:after{color:hsl(var(--project) 95% 33%)}
+#all,#open{background:linear-gradient(125deg,#1449e0,#7822d9)}
+@media(max-width:900px){#contact{top:calc(100% + 7px);gap:4px}#contact a{padding:7px 9px;font-size:clamp(10px,3.1vw,13px)}#contact a::before{margin-right:4px;width:5px;height:5px}}
+@media(max-height:490px){header{top:5px}#contact a{padding:4px 7px;font-size:11px}}
 </style>
 <body class="loading">
 <div id="launch"><video id="movie" src="media/launch.mp4" muted playsinline preload="auto"></video>
 <button id="introLang"></button><aside><output id="percent">0%</output><progress max="100" value="0" aria-label="Ачаалж байна"></progress><button id="audio">Дуу нээх</button><button id="skip">Алгасах</button></aside></div>
 <canvas aria-label="RAINY 3D"></canvas>
-<div id="hero"><div id="left"></div><div id="headline"></div><div id="right"></div></div><header><strong><img class="rainy" src="assets/rainy.webp" alt="rainy"> Studio</strong><button id="all"></button><button id="lang"></button></header>
+<div id="hero"><div id="left"></div><div id="headline"></div><div id="right"></div></div><header><strong><img class="rainy" src="assets/rainy.webp" alt="rainy"> Studio</strong><div id="contact"><a href="mailto:business@rainy.studio">business@rainy.studio</a><a href="https://t.me/boroobro" target="_blank" rel="noopener noreferrer">Telegram: @boroobro</a></div><button id="all"></button><button id="lang"></button></header>
 <main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
 <footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="tour"></button><button id="full" hidden>⛶</button><button id="pause"></button></footer>
 <dialog><div id="tools"><button id="dialogLang"></button><button id="close" aria-label="Хаах">✕</button></div><article></article></dialog>
-<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js?v=descent3"></script><script src="three.min.js"></script><script src="app.js?v=descent3"></script><script src="world.js?v=descent3"></script><script src="scene.js?v=descent3"></script></html>
+<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js?v=neon4"></script><script src="three.min.js"></script><script src="app.js?v=neon4"></script><script src="world.js?v=neon4"></script><script src="scene.js?v=neon4"></script></html>

@@ -82,7 +82,7 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const PANEL_FS = /*glsl:panel_fs*/`
-uniform sampler2D map; uniform float uOpacity; uniform float uAspect; uniform float uReveal; uniform float uHover; uniform float uDim; uniform float uFlash;
+uniform vec3 uNeon; uniform sampler2D map; uniform float uOpacity; uniform float uAspect; uniform float uReveal; uniform float uHover; uniform float uDim; uniform float uFlash;
 uniform vec3 uGlow; uniform vec3 uFog;
 varying vec2 vUv; varying vec3 vW;
 void main(){
@@ -98,7 +98,9 @@ void main(){
   float f = (1.0 - exp(-dist * 0.011)) * uReveal * 0.75;
   col = mix(col, uFog + uGlow * 0.10, f);
 
-  col=mix(col,vec3(1.),uHover*.92*smoothstep(-.014,-.005,d));
+  float edge=min(half_.x-abs((vUv.x-.5)*uAspect),.5-abs(vUv.y-.5));
+  col+=uNeon*exp(-max(edge,0.)*39.)*(.52+uHover*.43);
+  col=mix(col,uNeon+.18,(1.-smoothstep(.004,.011,edge))*.96);
   a *= smoothstep(0.25, 1.6, dist);
   gl_FragColor = vec4(col, a * uOpacity);
 }`;
@@ -355,7 +357,7 @@ function buildWorld(scene             , renderer                     , U        
       const n = r * CFG.perRing + i;
       const mat = new THREE.ShaderMaterial({
         vertexShader: PANEL_VS, fragmentShader: PANEL_FS, transparent: true, side: THREE.DoubleSide,
-        uniforms: { map: { value: grey }, uOpacity: { value: 0 }, uAspect: { value: CFG.aspect }, uHover: { value: 0 }, uDim: { value: 0 }, uFlash: { value: 0 },
+        uniforms: { uNeon:{value:new THREE.Color().setHSL(hues[n]/360,1,.57)}, map: { value: grey }, uOpacity: { value: 0 }, uAspect: { value: CFG.aspect }, uHover: { value: 0 }, uDim: { value: 0 }, uFlash: { value: 0 },
           uReveal: U.uReveal, uGlow: U.uGlow, uFog: U.uFog },
       });
       const m = new THREE.Mesh(panelGeo, mat)         ;

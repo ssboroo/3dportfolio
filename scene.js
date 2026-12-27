@@ -71,11 +71,20 @@ function buildScene(T){
  part(head,0,0,.185,.49,.39,.41,black)
  part(head,0,.06,.55,.36,.024,.065,cyan)
  // Baked shading from the supplied GLB. Keep the suit until both assets are ready.
- const pose={value:v()}
+ const pose={value:v()},step={value:v()}
+ // Alternate short steps. Each shoe rises, plants, then returns before the next step.
+ function footwork(time){
+  const cycle=time%8,phase=cycle%4,side=cycle<4?1:-1
+  const advance=smoothstep(phase,.25,1.05)-smoothstep(phase,2.15,2.95)
+  const lift=Math.sin(Math.PI*clamp((phase-.25)/.8,0,1))**2+
+             Math.sin(Math.PI*clamp((phase-2.15)/.8,0,1))**2
+  step.value.set(side,advance,lift)
+ }
  // Deform in model space (metres), with a smooth neck joint and planted feet.
  function animateSuit(shader){
   shader.uniforms.uPose=pose
-  shader.vertexShader='uniform vec3 uPose;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+  shader.uniforms.uStep=step
+  shader.vertexShader='uniform vec3 uPose,uStep;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
    vec3 transformed=position;
    float chest=smoothstep(.98,1.39,position.y)*(1.-smoothstep(1.49,1.67,position.y));
    float neck=smoothstep(1.52,1.68,position.y);
@@ -84,12 +93,27 @@ function buildScene(T){
    p.xz=mat2(cos(a.x),-sin(a.x),sin(a.x),cos(a.x))*p.xz;
    p.yz=mat2(cos(a.y),sin(a.y),-sin(a.y),cos(a.y))*p.yz;
    transformed=p+vec3(0.,1.59,0.);
-   // The shoulder line follows the gaze. No movement at the hips or feet.
+   // The shoulder line follows the gaze.
    float turn=uPose.x*.32*smoothstep(.95,1.48,position.y);
    transformed.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*transformed.xz;
 
    transformed.y+=uPose.z*.015*smoothstep(1.08,1.46,position.y);
    transformed.z+=uPose.z*.019*chest*smoothstep(-.06,.12,position.z);
+   // Two equal leg segments. Compute knee bend from the target ankle distance.
+   float y=position.y;
+   float side=uStep.x;
+   float leg=smoothstep(.0,.046,side*position.x)*(1.-smoothstep(.76,.98,y));
+   float forward=.14*uStep.y;
+   float lift=.052*uStep.z+.012*uStep.y;
+   float bend=sqrt(max(.0,.21*.21-.25*((.42-lift*.5)*(.42-lift*.5)+.25*forward*forward)));
+   float ankle=1.-smoothstep(.13,.54,y);
+   float knee=smoothstep(.13,.54,y)*(1.-smoothstep(.54,.97,y));
+   transformed.z+=leg*(ankle*forward+knee*(forward*.5+2.*bend));
+   transformed.y+=leg*(ankle*lift+knee*(lift*.5+bend*forward/.42));
+   transformed.x+=leg*side*.043*uStep.y*(ankle+.55*knee);
+   float sleeve=smoothstep(.21,.28,abs(position.x))*smoothstep(.73,.84,y)*(1.-smoothstep(.86,1.46,y));
+   transformed.z-=sleeve*sign(position.x)*side*.070*uStep.y;
+
   `)
  }
  async function loadAvatar(){
@@ -128,9 +152,11 @@ function buildScene(T){
   ray.setFromCamera(pointer,cam)
   return ray.intersectObjects(panels,false)[0]?.object
  }
+ let pendingSpin=0
  function scroll(d){
   if(flight||modal.open||launch.hidden===false)return
   focus=-1;target=clamp(target+d,0,1)
+  if(!paused)pendingSpin=clamp(pendingSpin+d*2.25,-3.2,3.2)
  }
  onwheel=e=>{if(!e.ctrlKey)scroll(e.deltaY*(e.deltaMode?18:1)/2200)}
  addEventListener('keydown',e=>{
@@ -147,7 +173,7 @@ function buildScene(T){
   if(drag){
    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
    drag.distance+=Math.hypot(dx,dy)
-   if(Math.abs(dy)>Math.abs(dx))scroll(-dy/innerHeight*.72)
+   if(Math.abs(dy)>Math.abs(dx))scroll(-dy/innerHeight*1.45)
    else{focus=-1;for(const ring of drag.m?[drag.m.parent]:rings)ring.rotation.y-=dx*.006}
    drag.x=e.clientX;drag.y=e.clientY
   }else{
@@ -204,13 +230,18 @@ function buildScene(T){
     pose.value.x=damp(pose.value.x,pointer.x*.38+.27*Math.sin(t*1.08)*Math.cos(t*.32),5,dt)
     pose.value.y=damp(pose.value.y,-pointer.y*.18+.074*Math.sin(t*1.65)+.045*Math.sin(t*2.92),5,dt)
     pose.value.z=breath
+    footwork(t)
    }
   }
   else {body.position.y=.025*Math.sin(t*2);head.rotation.y=.22*Math.sin(t*.8)}
   cam.position.set(0,lerp(CAM_TOP,1.7,1-(1-e)**2),10.4*e*e)
   cam.up.set(0,0,-1).lerp(up,smoothstep(e,0,.6)).normalize()
   look.set(0,lerp(2,3.1,e*e),0)
+  if(paused||flight||focus>=0||modal.open)pendingSpin=0
+  const spin=pendingSpin*(1-Math.exp(-9*dt))
+  pendingSpin-=spin
   rings.forEach((ring,j)=>{
+   ring.rotation.y+=spin*[1,-.84,1.13][j]
    if(flight||drag)return
    if(focus>=0&&panels[focus].parent===ring){
     const a=-panels[focus].rotation.y-ring.rotation.y
