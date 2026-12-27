@@ -1,0 +1,23 @@
+<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAINY — 24 бүтээл</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eefaff;background:radial-gradient(ellipse at 68% 55%,#217ca2,#08233e 36%,#030815 72%);height:100dvh;font:15px Arial,sans-serif}
+body>canvas{position:fixed;inset:0;touch-action:none}header,footer,main{position:absolute;left:5%;right:5%;display:flex;align-items:center;gap:12px}
+header{top:4%}footer{bottom:4%}strong{letter-spacing:5px;font-size:18px;margin-right:auto}strong:before{content:'◢ ';color:#71edff}
+button,a{cursor:pointer;color:inherit;font:inherit;background:#081425bb;border:1px solid #96dfff42;border-radius:30px;padding:12px 18px;text-decoration:none}
+button:hover,a:hover,:focus-visible{border-color:cyan;color:#7cefff}
+main{top:48%;transform:translateY(-50%);display:block;width:31%;right:auto}
+small{color:#83e9ff;font:12px monospace;letter-spacing:2px}h1{font-size:clamp(32px,4.5vw,90px);letter-spacing:-.055em;margin:18px 0;overflow-wrap:anywhere}
+p{line-height:1.6;color:#bed1e2;margin:0 0 24px;max-width:38ch}
+#open{background:#9cf3ff;color:#051528;font-weight:bold}#tip{margin:auto;color:#a0bbcf;font:12px monospace}
+dialog{background:#071627;color:white;border:1px solid #39607b;border-radius:20px;padding:24px;width:min(760px,94vw);max-height:85dvh}
+dialog::backdrop{background:#020911d9}#close{float:right}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(154px,1fr));gap:7px}section button{border-radius:9px;text-align:left;font-size:14px}h3{color:#86e9fc}#detail{padding:24px 0}
+@media(max-width:760px){header,footer{gap:6px;top:2%}footer{top:auto;bottom:2%}button,a{padding:10px;font-size:13px}strong{font-size:14px;letter-spacing:2px}main{top:auto;bottom:10%;width:90%;transform:none}h1{margin:6px 0;font-size:34px}p{font-size:14px;margin-bottom:10px}#tip{font-size:0}body{background:radial-gradient(ellipse at 50% 35%,#175c87,#030815 65%)}}
+@media(max-height:560px){main{width:42%;bottom:16%;top:auto;transform:none}p{display:none}h1{font-size:24px}#tip{display:none}}
+article canvas{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}#detail canvas{max-width:580px}section button{padding:6px}dialog{overflow:auto}</style>
+<canvas aria-label="RAINY 3D"></canvas>
+<header><strong>RAINY</strong><button id="all"></button><button id="lang"></button><a href="https://t.me/boroobro" id="contact"></a></header>
+<main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
+<footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="pause"></button></footer>
+<dialog><button id="close" aria-label="Хаах">✕</button><article></article></dialog>
+<script src="projects.js"></script><script src="covers.js"></script><script src="three.min.js"></script><script src="app.js"></script><script src="scene.js"></script></html>
