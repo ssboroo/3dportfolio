@@ -68,11 +68,29 @@ function details(i){
  select(i)
  const [,title,mn,english]=projects[selected]
  article.innerHTML='<div id="detail"><small>'+group(selected)+' / '+$('#count').textContent+'</small><h2>'+title+'</h2><p>'+(en?english:mn)+'</p><h3>'+tr('Ашигласан технологи','Technology')+'</h3>'+tags(selected)+'</div>'
- const screen=new Image(),poster=covers[selected]
- screen.alt=title
- screen.onerror=()=>screen.replaceWith(poster)
- screen.src=media[selected]
- $('#detail').prepend(screen)
+ const shots=galleries[selected],poster=covers[selected]
+ const viewer=document.createElement('div'),strip=document.createElement('div')
+ viewer.className='viewer';strip.className='frames'
+ const buttons=[],screen=new Image()
+ function showFrame(n){
+  if(poster.parentElement===viewer)poster.replaceWith(screen)
+  screen.alt=title+' · '+(n+1)+' / '+shots.length
+  screen.src=shots[n]
+  buttons.forEach((b,k)=>b.ariaPressed=String(n===k))
+ }
+ screen.onerror=()=>{if(screen.parentElement)screen.replaceWith(poster)}
+ viewer.append(screen)
+ if(shots.length>1){
+  shots.forEach((src,n)=>{
+   const b=document.createElement('button'),thumb=new Image()
+   b.ariaLabel=tr('Зураг ','Image ')+(n+1)+' / '+shots.length
+   thumb.src=src;thumb.alt=''
+   b.append(thumb);b.onclick=()=>showFrame(n);buttons.push(b);strip.append(b)
+  })
+  viewer.append(strip)
+ }
+ showFrame(0)
+ $('#detail').prepend(viewer)
  const nav=document.createElement('nav')
  for(const [label,action] of [['←',()=>details(selected-1)],[tr('Бүх бүтээл','All projects'),gallery],['→',()=>details(selected+1)]]){
   const b=document.createElement('button')

@@ -1,13 +1,29 @@
-const media=projects.map((_,i)=>({16:'media/Ub-delivery-simulator.jpg',19:'media/Morinuraldaan.jpg'})[i]||'media/view-'+i+'.webp')
+const screens=projects.map((_,i)=>({16:'media/Ub-delivery-simulator.jpg',19:'media/Morinuraldaan.jpg'})[i]||'media/view-'+i+'.webp')
+// The first frame is the cover. Keep original UI shots available in the detail view.
+const showcases={
+ 0:['editor','flight'],2:['lens'],3:['studio'],8:['mine'],10:['pdf'],
+ 14:['interior','tower'],16:['delivery'],18:['city','island'],19:['race','valley'],
+ 20:['dive'],21:['glass'],22:['beauty']
+}
+const galleries=screens.map((screen,i)=>{
+ const extras=(showcases[i]||[]).map(name=>'media/showcase/'+name+'.webp')
+ return i===18?extras:i===21?[screen,...extras]:[...extras,screen]
+})
+const media=galleries.map(set=>set[0])
 const hues=[267,12,184,308,155,224,43,290,165,198,346,213,27,256,18,135,45,248,180,22,225,320,338,162]
 const displayFont=document.fonts?.load('700 76px Montserrat').catch(()=>null)
 // Normalized source windows keep the product in focus, without stretching screenshots.
 const crops={
-  7:[.23,.15,.54,.72],8:[.22,.32,.66,.66],13:[.24,.25,.52,.65],
-  17:[.10,.50,.57,.48],18:[.14,.10,.74,.83],20:[.26,.14,.48,.76]
+ 0:[.17,.05,.76,.82],1:[.18,.14,.68,.77],2:[.173,.455,.65,.52],
+ 4:[.18,.125,.77,.78],5:[.10,0,.77,.75],6:[0,.14,.91,.77],
+ 7:[.16,.19,.83,.76],9:[.028,.05,.91,.9],10:[.04,.13,.92,.84],
+ 11:[.168,.14,.65,.72],12:[.16,.035,.82,.75],13:[.295,.255,.41,.50],
+ 15:[.065,.075,.83,.78],17:[.11,.48,.55,.50],18:[.10,0,.79,.78],
+ 20:[.17,.16,.655,.74],21:[.04,.075,.93,.84],23:[.20,.05,.76,.86]
 }
+const panoramic=new Set([3,8,14,16,18,19,22])
 function paintProject(c,i,title,img){
- const g=c.getContext('2d'),h=hues[i],game=i===16||i===19
+ const g=c.getContext('2d'),h=hues[i],wide=panoramic.has(i)
  const bg=g.createLinearGradient(0,0,960,540)
  if(!bg)return
  const neon='hsl('+h+',100%,63%)'
@@ -24,19 +40,22 @@ function paintProject(c,i,title,img){
   g.shadowColor=neon;g.shadowBlur=13;g.stroke()
  }
  g.restore()
- if(img&&game){
-  g.drawImage(img,0,0,960,540)
+ const [x,y,w,d]=crops[i]||[0,0,1,1]
+ if(img&&wide){
+  const sw=img.width*w,sh=img.height*d
+  const scale=Math.max(960/sw,540/sh)
+  const sx=img.width*x+(sw-960/scale)/2
+  const sy=img.height*y+(sh-540/scale)/2
+  g.drawImage(img,sx,sy,960/scale,540/scale,0,0,960,540)
   const fade=g.createLinearGradient(0,0,0,255)
   fade.addColorStop(0,'#020718ff');fade.addColorStop(.5,'#020718bd');fade.addColorStop(1,'#02071800')
   g.fillStyle=fade;g.fillRect(0,0,960,255)
  }else if(img){
-  const [x,y,w,d]=crops[i]||[0,0,1,1]
   const sw=img.width*w,sh=img.height*d
-  const width=i===2?696:814,height=width*sh/sw
+  const width=Math.min(850,Math.max(620,455*sw/sh)),height=width*sh/sw
   g.save()
-  g.translate(482,i===2?318:146)
-  g.rotate(i===2?-.07:-.026)
-  const top=i===2?-height/2:0
+  g.translate(480,134)
+  const top=Math.max(0,(390-height)/2)
   g.beginPath()
   if(g.roundRect)g.roundRect(-width/2,top,width,height,18)
   else g.rect(-width/2,top,width,height)
@@ -73,7 +92,10 @@ const covers=projects.map(([,title],i)=>{
   c.dispatchEvent(new Event('paint'))
   loaded(true)
  }
- img.onerror=()=>loaded(false)
+ img.onerror=()=>{
+  if(media[i]!==screens[i]&&!img.dataset.retry){img.dataset.retry='1';img.src=screens[i]}
+  else loaded(false)
+ }
  img.src=media[i]
  return c
 })

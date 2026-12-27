@@ -154,6 +154,12 @@ header strong .rainy{width:3em;vertical-align:-.39em;margin-right:0}
  #hero #left,#hero #right{font-size:11px;top:47%}
  #headline{font-size:min(3.6vw,6vh)}
 }
+#detail .viewer{margin-bottom:20px}
+#detail .viewer>img{max-width:100%;width:auto;max-height:43dvh;margin:0 auto;object-fit:contain}
+.frames{display:flex;justify-content:center;gap:10px;margin:14px 0 0}
+.frames button{padding:3px;background:#fff;border:2px solid transparent;border-radius:10px}
+.frames button[aria-pressed=true]{border-color:#3759ec}
+#detail .frames img{width:clamp(58px,15vw,86px);height:clamp(34px,9vw,48px);object-fit:cover;border-radius:5px;margin:0}
 </style>
 <body class="loading">
 <div id="launch"><video id="movie" src="media/launch.mp4" muted playsinline preload="auto"></video>
@@ -163,4 +169,4 @@ header strong .rainy{width:3em;vertical-align:-.39em;margin-right:0}
 <main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
 <footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="tour"></button><button id="full" hidden>⛶</button><button id="pause"></button></footer>
 <dialog><div id="tools"><button id="dialogLang"></button><button id="close" aria-label="Хаах">✕</button></div><article></article></dialog>
-<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js?v=type5"></script><script src="three.min.js"></script><script src="app.js?v=motion8"></script><script src="world.js?v=motion8"></script><script src="scene.js?v=natural10"></script></html>
+<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js?v=frames11"></script><script src="three.min.js"></script><script src="app.js?v=frames11"></script><script src="world.js?v=motion8"></script><script src="scene.js?v=natural10"></script></html>
