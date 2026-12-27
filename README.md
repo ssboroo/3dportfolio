@@ -3,7 +3,7 @@
 [Бүтээл бүрийн харагдац ба технологи](SHOWCASE.md)
 [Төлөвлөгөө](PLAN.md) · 24 бүтээл · Монгол / English
 
-Download ZIP хийж задлаад index.html нээх эсвэл энэ хавтсанд python -m http.server 8080 ажиллуулж http://localhost:8080 хаягаар үзнэ. Нэмэлт багц татахгүй.
+ZIP задлаад хавтсанд python -m http.server 8080 ажиллуулж http://localhost:8080 хаягаар үзнэ. Файлыг шууд нээхэд браузер WebGL texture ачаалахыг хориглож болох тул HTTP ашиглана.
 
 Чирэх, гүйлгэх, ← → товчоор сонгоно. Дэлгэц дээр дарах эсвэл Бүтээлүүд цэснээс сонгож дэлгэрэнгүйг нээнэ. Esc дарж хаана. WebGL ажиллахгүй бол жагсаалт нээгдэнэ.
 
@@ -15,7 +15,6 @@ node smoke.cjs нь Three.js объектын бүтэц, өгөгдөл, нав
 
 Three.js r160 (THREE-LICENSE.txt). Санааны эхлэл [xlDuarte/web3d](https://github.com/xlDuarte/portfolio/tree/main/web3d). Энэ хувилбарын дүр болон орчныг scene.js дотор геометрээр бүтээв.
 
-- [RainyPDF](https://github.com/ssboroo/RainyPDF/blob/main/apps/desktop/src-ui/public/logo.png)
-- [Ub-delivery-simulator](https://github.com/ssboroo/Ub-delivery-simulator/blob/main/previews/drive.jpg)
-- [Rainy_island](https://github.com/ssboroo/Rainy_island/blob/main/public/favicon.png)
-- [Morinuraldaan](https://github.com/ssboroo/Morinuraldaan/blob/main/docs/gameplay.jpg)
+Үндсэн медиа нь хэрэглэгчийн 7 секундийн MP4, Rainymine Windows smoke, Rainy Explain Studio Preview, UB Delivery ба Хүлэг төслийн өөрсдийн тоглолтын кадр, тусгаарласан GitHub Actions туршилтын дэлгэцүүд. Rainy LLM нь корпус хянах HTML, CRM нь нэвтрэх хуудас. Зарим клиент офлайн өгөгдөлтэй, серверийн бүрэн ажиллагааг гэрчлэхгүй.
+
+Chrome суусан орчинд npm install --no-save playwright-core@1.55.0 хийж HTTP серверээ асаагаад node browser.cjs ажиллуулна.

@@ -3,11 +3,13 @@ function buildScene(T){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
  const scene=new T.Scene(),cam=new T.OrthographicCamera()
  cam.position.set(0,1.6,16);cam.lookAt(0,0,0)
+ const base={}
  function resize(){
  const w=innerWidth,h=innerHeight,portrait=w<=760&&h>560
  const scale=portrait?Math.min(w/11,h/15):Math.min(w/17,h/10)
  const x=portrait?.5:.665,y=portrait?.355:.5
- Object.assign(cam,{left:-x*w/scale,right:(1-x)*w/scale,top:y*h/scale,bottom:(y-1)*h/scale})
+ Object.assign(base,{left:-x*w/scale,right:(1-x)*w/scale,top:y*h/scale,bottom:(y-1)*h/scale})
+ Object.assign(cam,base)
  cam.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));renderer.setSize(w,h)
  }
  resize();addEventListener('resize',resize)
@@ -81,19 +83,72 @@ function buildScene(T){
  }
  }
  const ray=new T.Raycaster()
- let start
- canvas.onpointerdown=e=>{start=e.clientX;canvas.setPointerCapture(e.pointerId)}
- canvas.onpointerup=e=>{
- if(Math.abs(start-e.clientX)>24){select(selected+Math.sign(start-e.clientX));return}
- ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
- const hit=ray.intersectObjects(cards.filter(m=>m.visible))[0]
- if(hit)details(hit.object.userData.index)
+ let start=null,hover=null,journey=null,phase=0,angle=0,time=0
+ const home=cam.position.clone(),orientation=cam.quaternion.clone()
+ function pick(e){
+  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam)
+  return ray.intersectObjects(cards.filter(m=>m.visible))[0]?.object||null
  }
- let phase=0,angle=0,time=0
+ function point(panel){
+  hover=panel
+  canvas.style.cursor=panel?'pointer':'grab'
+ }
+ canvas.onpointermove=e=>{
+  if(!journey&&start===null&&e.pointerType!=='touch')point(pick(e))
+ }
+ canvas.onpointerleave=canvas.onpointercancel=()=>{point(null);start=null}
+ canvas.onpointerdown=e=>{
+  if(journey||!e.isPrimary||e.button!==0)return
+  start=e.clientX;canvas.setPointerCapture(e.pointerId)
+ }
+ canvas.onpointerup=e=>{
+  if(start===null||!e.isPrimary)return
+  const dx=start-e.clientX;start=null
+  if(Math.abs(dx)>24){point(null);select(selected+Math.sign(dx));return}
+  const hit=pick(e)
+  if(hit)fly(hit)
+ }
+ function fly(panel){
+  if(journey||modal.open)return
+  const index=panel.userData.index
+  if(paused||!panel.visible){details(index);return}
+  select(index);point(null)
+  const rotation=panel.getWorldQuaternion(new T.Quaternion())
+  const destination=panel.getWorldPosition(new T.Vector3())
+  destination.add(new T.Vector3(0,0,3).applyQuaternion(rotation))
+  journey={panel,rotation,destination,amount:0,back:false}
+  document.body.classList.add('flying')
+ }
+ $('#open').onclick=()=>fly(cards[selected])
+ modal.addEventListener('close',()=>{if(journey)journey.back=true})
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&journey&&!modal.open)journey.back=true})
+ function travel(dt){
+  const j=journey
+  j.amount=T.MathUtils.clamp(j.amount+(j.back?-dt/.52:dt/.84),0,1)
+  const t=T.MathUtils.smootherstep(j.amount,0,1)
+  cam.position.lerpVectors(home,j.destination,t)
+  cam.quaternion.slerpQuaternions(orientation,j.rotation,t)
+  const width=base.right-base.left,height=base.top-base.bottom
+  const cx=(base.right+base.left)*.5*(1-t),cy=(base.top+base.bottom)*.5*(1-t)
+  Object.assign(cam,{left:cx-width/2,right:cx+width/2,top:cy+height/2,bottom:cy-height/2})
+  cam.zoom=T.MathUtils.lerp(1,.88*Math.min(width/2.34,height/1.31)/j.panel.scale.x,t)
+  cam.updateProjectionMatrix()
+  for(const m of cards){
+   m.material.opacity=T.MathUtils.lerp(m.userData.baseOpacity,m===j.panel?1:0,t)
+  }
+  j.panel.renderOrder=10
+  j.panel.material.depthTest=t<.15
+  if(j.amount===1&&!j.back)details(j.panel.userData.index)
+  if(j.back&&j.amount===0){
+   j.panel.renderOrder=0;j.panel.material.depthTest=true
+   journey=null;document.body.classList.remove('flying')
+  }
+ }
  function draw(now){
  requestAnimationFrame(draw)
  const dt=Math.min(.05,(now-time)/1000);time=now
  if(modal.open)return
+ if(journey){travel(dt);renderer.render(scene,cam);return}
  if(!paused)phase+=dt
  body.position.y=.025*Math.sin(phase*2)
  head.rotation.y=.23*Math.sin(phase*.8)
@@ -107,10 +162,15 @@ function buildScene(T){
  m.visible=Math.abs(m.position.x)>1.99
  m.rotation.y=-.36*Math.sin(a)
  m.material.opacity=i===selected?1:z>0?.92:.4
- m.scale.setScalar(i===selected?1.08:z>0?.94:.76)
+ if(m===hover)m.material.opacity=1
+ m.userData.baseOpacity=m.material.opacity
+ const size=(i===selected?1.06:z>0?.94:.76)*(m===hover?1.14:1)
+ m.scale.setScalar(paused?size:T.MathUtils.damp(m.scale.x,size,14,dt))
  })
  renderer.render(scene,cam)
  }
  draw(0)
 }
-try{buildScene(THREE)}catch(error){console.warn(error);$('#pause').hidden=true;$('#all').click()}
+try{buildScene(THREE)}catch(error){console.warn(error);$('#pause').hidden=true;if(typeof launch!=='undefined'&&!launch.hidden){const observer=new MutationObserver(()=>{if(launch.hidden){observer.disconnect();gallery()}});observer.observe(launch,{attributes:true})}else gallery()}
+
+if(typeof loaded==="function")loaded(true)

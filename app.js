@@ -18,9 +18,9 @@ $('#lang').onclick=()=>{en=1-en;document.documentElement.lang=en?'en':'mn';selec
 $('#pause').onclick=()=>{paused=!paused;select(selected)}
 $('#next').onclick=()=>select(selected+1)
 $('#prev').onclick=()=>select(selected-1)
-onkeydown=e=>{if(!modal.open && ['ArrowLeft','ArrowRight'].includes(e.key)) select(selected+(e.key==='ArrowLeft'?-1:1))}
+onkeydown=e=>{if(!modal.open && !document.body.classList.contains("loading") && !document.body.classList.contains("flying") && ['ArrowLeft','ArrowRight'].includes(e.key)) select(selected+(e.key==='ArrowLeft'?-1:1))}
 let last=-Infinity
-onwheel=e=>{if(!modal.open && performance.now()-last>320 && Math.abs(e.deltaY)>5){last=performance.now();select(selected+Math.sign(e.deltaY))}}
+onwheel=e=>{if(!modal.open && !document.body.classList.contains("loading") && !document.body.classList.contains("flying") && performance.now()-last>320 && Math.abs(e.deltaY)>5){last=performance.now();select(selected+Math.sign(e.deltaY))}}
 $('#close').onclick=()=>modal.close()
 function tags(i){
  return '<div class="tags">'+projects[i][0].map(t=>'<span>'+t+'</span>').join('')+'</div>'
@@ -29,6 +29,7 @@ function details(i){
  select(i)
  const [,title,mn,english]=projects[selected]
  article.innerHTML='<div id="detail"><small>'+group(selected)+' / '+$('#count').textContent+'</small><h2>'+title+'</h2><p>'+(en?english:mn)+'</p><h3>'+tr('Ашигласан технологи','Technology')+'</h3>'+tags(selected)+'</div>'
+ $('#detail').prepend(covers[selected])
  const nav=document.createElement('nav')
  for(const [label,action] of [['←',()=>details(selected-1)],[tr('Бүх бүтээл','All projects'),gallery],['→',()=>details(selected+1)]]){
   const b=document.createElement('button')
