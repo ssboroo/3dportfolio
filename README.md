@@ -18,3 +18,9 @@ Three.js r160 (THREE-LICENSE.txt). Санааны эхлэл [xlDuarte/web3d](ht
 Үндсэн медиа нь хэрэглэгчийн 7 секундийн MP4, Rainymine Windows smoke, Rainy Explain Studio Preview, UB Delivery ба Хүлэг төслийн өөрсдийн тоглолтын кадр, тусгаарласан GitHub Actions туршилтын дэлгэцүүд. Rainy LLM нь корпус хянах HTML, CRM нь нэвтрэх хуудас. Зарим клиент офлайн өгөгдөлтэй, серверийн бүрэн ажиллагааг гэрчлэхгүй.
 
 Chrome суусан орчинд npm install --no-save playwright-core@1.55.0 хийж HTTP серверээ асаагаад node browser.cjs ажиллуулна.
+
+## Хэл ба удирдлага / Language and controls
+
+EN эсвэл MN товчоор эхлэх видео, нүүр, жагсаалт эсвэл дэлгэрэнгүй хэсэгт хэлээ солино. Сонголтыг браузерт хадгална. Нэр, технологиор хайж болно. Аялал нь зургаан секунд тутамд дараагийн бүтээлд шилжинэ. Дэлгэрэнгүй хэсэг нээхэд аялал зогсоно.
+
+Switch between English and Mongolian with EN or MN during the intro, in the scene, in search results or in project details. The browser remembers your preference. Search by project or technology. Tour advances every six seconds and stops when you open a project. Screenshots retain each application's original language.

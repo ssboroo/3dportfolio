@@ -83,6 +83,7 @@ function buildScene(T){
  }
  }
  const ray=new T.Raycaster()
+ let stillFrame=''
  let start=null,hover=null,journey=null,phase=0,angle=0,time=0
  const home=cam.position.clone(),orientation=cam.quaternion.clone()
  function pick(e){
@@ -144,11 +145,15 @@ function buildScene(T){
    journey=null;document.body.classList.remove('flying')
   }
  }
+ function countLoaded(){return typeof count==='number'?count:0}
  function draw(now){
  requestAnimationFrame(draw)
  const dt=Math.min(.05,(now-time)/1000);time=now
  if(modal.open)return
  if(journey){travel(dt);renderer.render(scene,cam);return}
+ const frameKey=[selected,hover?.id,innerWidth,innerHeight,countLoaded(),en].join('/')
+ if(paused&&frameKey===stillFrame)return
+ stillFrame=paused?frameKey:''
  if(!paused)phase+=dt
  body.position.y=.025*Math.sin(phase*2)
  head.rotation.y=.23*Math.sin(phase*.8)

@@ -28,13 +28,25 @@ section button:hover canvas,section button:focus-visible canvas{transform:scale(
 #percent{font:18px monospace}#launch button{background:#091c32}
 .loading header,.loading footer,.loading main{visibility:hidden}
 @media(max-width:540px){#launch aside{gap:7px;padding-inline:12px}#launch button{padding:8px}}
+#introLang{position:absolute;right:5%;top:4%}
+#tools{display:flex;justify-content:flex-end;gap:8px;position:sticky;top:0;z-index:3;pointer-events:none}
+#tools button{pointer-events:auto;background:#09182a}
+#detail{padding-top:10px}
+#search{width:100%;margin:10px 0;padding:14px;background:#0b2034;border:1px solid #395c78;color:white;border-radius:10px;font:inherit}
+#search::placeholder{color:#a8cbe2}
+#results{display:block;margin-top:6px}
+#tour[aria-pressed=true]{background:#9cf3ff;color:#051528}
+@media(max-width:1050px){#tip{font-size:0}}
+@media(max-width:560px){footer{justify-content:space-between;gap:3px}footer button{padding:9px 7px}#count{font-size:12px}#tip{display:none}main{bottom:11%}#tag{letter-spacing:1px}h1{font-size:clamp(25px,7vw,34px)}}
+@media(max-width:360px){#full{display:none}header button{padding:8px}strong{letter-spacing:1px}}
+@media(max-height:670px) and (orientation:portrait){main p{display:none}}
 </style>
 <body class="loading">
 <div id="launch"><video id="movie" src="media/launch.mp4" muted playsinline preload="auto"></video>
-<aside><output id="percent">0%</output><progress max="100" value="0" aria-label="Ачаалж байна"></progress><button id="audio">Дуу нээх</button><button id="skip">Алгасах</button></aside></div>
+<button id="introLang"></button><aside><output id="percent">0%</output><progress max="100" value="0" aria-label="Ачаалж байна"></progress><button id="audio">Дуу нээх</button><button id="skip">Алгасах</button></aside></div>
 <canvas aria-label="RAINY 3D"></canvas>
 <header><strong>RAINY</strong><button id="all"></button><button id="lang"></button></header>
 <main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
-<footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="pause"></button></footer>
-<dialog><button id="close" aria-label="Хаах">✕</button><article></article></dialog>
-<script src="launch.js"></script><script src="projects.js"></script><script src="covers.js"></script><script src="three.min.js"></script><script src="app.js"></script><script src="scene.js"></script></html>
+<footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="tour"></button><button id="full" hidden>⛶</button><button id="pause"></button></footer>
+<dialog><div id="tools"><button id="dialogLang"></button><button id="close" aria-label="Хаах">✕</button></div><article></article></dialog>
+<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js"></script><script src="three.min.js"></script><script src="app.js"></script><script src="scene.js"></script></html>

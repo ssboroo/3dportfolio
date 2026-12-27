@@ -7,7 +7,7 @@ function finish(){
   movie.pause()
   movie.removeAttribute('src')
   movie.load()
-  if(failed)document.querySelector('#tip').textContent=failed+' зураг ачаалагдсангүй'
+  if(typeof refreshLanguage==='function')refreshLanguage()
  }
 }
 function progress(){
@@ -36,7 +36,7 @@ movie.onended=movie.onerror=skip
 document.querySelector('#skip').onclick=skip
 document.querySelector('#audio').onclick=()=>{
  movie.muted=!movie.muted
- document.querySelector('#audio').textContent=movie.muted?'Дуу нээх':'Дуу хаах'
+ languageLabels()
 }
 if(matchMedia('(prefers-reduced-motion: reduce)').matches)skip()
 else movie.play().catch(skip)
