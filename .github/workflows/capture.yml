@@ -1,0 +1,67 @@
+name: Capture project interfaces
+on:
+  push:
+    branches: [feature/one-world]
+    paths: ['.github/workflows/capture.yml']
+  workflow_dispatch:
+permissions: {}
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        include: [{"repo":"rainy-cinema-3d","ref":"e48151b9a52801eb69e66574a55581f21d268351","id":17},{"repo":"Rainy-Monitor","ref":"899cd809d39df1124c1f103222479c6cc2829ae0","id":11},{"repo":"Rainydive","ref":"98b449dd288651406ba27a9d68a8fdc61499b78f","id":20},{"repo":"rainy_llm","ref":"b85d8e66ccc7e319f15025f016a1e08083a901d6","id":5},{"repo":"Rainy-pharmacy-AI-kiosk","ref":"f0d31dee5d4950519874e29804cb6dd00040c7f1","id":23},{"repo":"BoroDUB","ref":"74b04168f2e3f10501c77ac85566e9e598e19e27","id":1},{"repo":"mndrop","ref":"a488c3da93932e7ea994a38221c6b80b00fc7eca","id":22},{"repo":"rainy-agent-crm","ref":"b9f3fd83cb245e5f5a6453fbf79d0f909e79b2cf","id":13},{"repo":"rainy_tts","ref":"5b63d5998e434d5d87f4960e9b5be030aaf553c6","id":4},{"repo":"socialtool-store","ref":"19a0dddcc9e3cf378454881272258f147b6aef77","id":21},{"repo":"carbon-esg","ref":"8a90c214aa3caf5296584c2f19b39db7496ea614","id":15},{"repo":"Rainyaioffice","ref":"903c148108d1e845cfa631a60ab58888dad27da5","id":6},{"repo":"Rainyproptech","ref":"a5eba0ba24c5e240501c3fdca44b3f9f0c373b7a","id":14},{"repo":"Rainychatbot","ref":"0f14fe013406d9f2fd8a504da4b7d2ff4ebbd37b","id":7},{"repo":"earth-signal","ref":"14c7c0d4018d55e2edbab65845b5339d7c7fa181","id":9},{"repo":"rainyaivideostudio","ref":"2da44dcb238b8bb81cd4af0bbed0ff9de6475bd8","id":3},{"repo":"Rainy_island","ref":"ebfa6b5b7b77045644d3bc6335e99223080379a9","id":18}]
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Load pinned public source
+        run: |
+          mkdir project
+          curl -fsSL "https://codeload.github.com/ssboroo/${{ matrix.repo }}/tar.gz/${{ matrix.ref }}" | tar -xz --strip-components=1 -C project
+          npm install --ignore-scripts playwright-core@1.55.0
+      - name: Local test only
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+          PORT: 3000
+        run: |
+          cd project
+          case ${{ matrix.id }} in
+            4) cp app/static/index.html index.html; ln -s app/static static ;;
+            5) cd data/mnwiki_pilot/review_pack; cp review.html index.html ;;
+            6|11) cd public ;;
+            9) ;;
+            15) cd apps/web ;;
+          esac
+          case ${{ matrix.id }} in
+            4|5|6|9|11) python3 -m http.server 3000 -b 127.0.0.1 >/tmp/server.log 2>&1 & ;;
+            1|17|18|20|23) npm install --ignore-scripts --legacy-peer-deps --no-audit; ./node_modules/.bin/vite --host 127.0.0.1 --port 3000 >/tmp/server.log 2>&1 & ;;
+            *) npm install --ignore-scripts --legacy-peer-deps --no-audit
+               if test -f prisma/schema.prisma; then ./node_modules/.bin/prisma generate || true; fi
+               ./node_modules/.bin/next dev -H 127.0.0.1 -p 3000 >/tmp/server.log 2>&1 & ;;
+          esac
+          cd "$GITHUB_WORKSPACE"
+          node <<'JS'
+          const {chromium}=require('playwright-core')
+          ;(async()=>{
+            const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+            const p=await b.newPage({viewport:{width:1440,height:900},locale:'mn-MN'})
+            await p.addStyleTag({content:''})
+            for(let i=0;i<30;i++){
+              try{await p.goto('http://127.0.0.1:3000',{waitUntil:'domcontentloaded',timeout:90000});break}
+              catch(e){if(i===29)throw e;await p.waitForTimeout(1500)}
+            }
+            await p.waitForTimeout(5500)
+            await p.addStyleTag({content:'nextjs-portal{display:none!important}'})
+            await p.screenshot({path:'preview.png'})
+            await b.close()
+          })().catch(e=>{console.error(e);process.exit(1)})
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview-${{ matrix.id }}
+          path: preview.png
+          retention-days: 2
