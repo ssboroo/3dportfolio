@@ -97,7 +97,8 @@ void main(){
   col = col * (1.0 + 0.25 * uFlash) + uGlow * 0.30 * uFlash;    // the shockwave passing under the ring
   float f = (1.0 - exp(-dist * 0.011)) * uReveal * 0.75;
   col = mix(col, uFog + uGlow * 0.10, f);
-  col=mix(mix(col,vec3(.95,.97,1.),.64),col,uReveal);
+  col=mix(mix(col,vec3(.95,.97,1.),.42),col,uReveal);
+  col=mix(col,vec3(1.),uHover*.92*smoothstep(-.014,-.005,d));
   a *= smoothstep(0.25, 1.6, dist);
   gl_FragColor = vec4(col, a * uOpacity);
 }`;
@@ -127,7 +128,7 @@ varying vec3 vW; varying vec3 vN;
 void main(){ vW = position; vN = normal; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }`;
 const MOUNT_FS = /*glsl:mount_fs*/`
 uniform sampler2D uRock; uniform vec4 uHole;
-uniform vec3 uLightDir; uniform vec3 uGlow; uniform vec3 uFog; uniform vec3 uBg; uniform float uReveal; uniform float uTime;
+uniform vec3 uAccent; uniform vec3 uLightDir; uniform vec3 uGlow; uniform vec3 uFog; uniform vec3 uBg; uniform float uReveal; uniform float uTime;
 uniform vec3 uCore; uniform vec3 uAmb; uniform float uShock; uniform float uShockSpeed;
 varying vec3 vW; varying vec3 vN;
 ${NOISE}
@@ -192,6 +193,7 @@ void main(){
   col = mix(col, sky(-V), 1.0 - exp(-dist * 0.013));
   float ridge=clamp(dot(col,vec3(.25,.6,.15))*1.65,0.,1.);
   vec3 stone=mix(vec3(.31,.42,.59),vec3(.94,.97,1.),ridge);
+  stone=mix(stone,uAccent,.19*(1.-ridge));
   stone=mix(stone,vec3(.87,.92,.98),smoothstep(6.,44.,dist)*.76);
   gl_FragColor = vec4(mix(uBg,stone,uReveal),1.);
 }`;
@@ -225,12 +227,20 @@ void main(){
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 const DOME_FS = /*glsl:dome_fs*/`
-uniform vec3 uLightDir; uniform vec3 uGlow; uniform vec3 uFog; uniform vec3 uBg; uniform float uReveal; uniform float uTime;
+uniform vec3 uAccent; uniform vec3 uLightDir; uniform vec3 uGlow; uniform vec3 uFog; uniform vec3 uBg; uniform float uReveal; uniform float uTime;
 uniform vec3 uCore;
 varying vec3 vDir;
 ${NOISE}
 ${SKY}
-void main(){ gl_FragColor = vec4(mix(uBg,mix(vec3(.99,.99,1.),vec3(.55,.75,.98),smoothstep(-.1,.65,normalize(vDir).y)),uReveal), 1.0); }`;
+void main(){
+  vec3 dir=normalize(vDir);
+  float phase=dir.x*4.+dir.z*2.+uTime*.16;
+  float band=dir.y-.27-.12*sin(phase);
+  vec3 skyColor=mix(vec3(1.,.94,.90),vec3(.34,.62,1.),smoothstep(-.15,.72,dir.y));
+  skyColor=mix(skyColor,uAccent,.50*exp(-band*band*16.));
+  skyColor+=vec3(.15,.09,.17)*exp(-60.*pow(abs(band+.15),2.));
+  gl_FragColor=vec4(mix(uBg,skyColor,uReveal),1.);
+}`;
 
 const DUST_VS = /*glsl:dust_vs*/`
 attribute float aSeed;
@@ -362,7 +372,7 @@ function buildWorld(scene             , renderer                     , U        
   texLoader.load('assets/rock.jpg', t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; rockTex.value = t; loaded(true); },undefined,()=>loaded(false));
   const stone = (vs        , hole               , extra                                 = {}) => new THREE.ShaderMaterial({
     vertexShader: vs, fragmentShader: MOUNT_FS,
-    uniforms: { uRock: rockTex, uHole: { value: hole }, uLightDir: U.uLightDir, uGlow: U.uGlow, uFog: U.uFog, uBg: U.uBg, uReveal: U.uReveal, uTime: U.uTime, uCore: U.uCore, uAmb: U.uAmb, uShock: U.uShock, uShockSpeed: U.uShockSpeed, ...extra },
+    uniforms: { uRock: rockTex, uHole: { value: hole }, uLightDir: U.uLightDir, uGlow: U.uGlow, uFog: U.uFog, uAccent: U.uAccent, uBg: U.uBg, uReveal: U.uReveal, uTime: U.uTime, uCore: U.uCore, uAmb: U.uAmb, uShock: U.uShock, uShockSpeed: U.uShockSpeed, ...extra },
   });
   { // the plain around it: same stone, same light, a hole where the mountain's footprint sits
     const g = new THREE.PlaneGeometry(460, 460, 160, 160); g.rotateX(-Math.PI / 2);
@@ -380,7 +390,7 @@ function buildWorld(scene             , renderer                     , U        
 
   const dome = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 20), new THREE.ShaderMaterial({
     vertexShader: DOME_VS, fragmentShader: DOME_FS, side: THREE.BackSide, depthWrite: false,
-    uniforms: { uLightDir: U.uLightDir, uGlow: U.uGlow, uFog: U.uFog, uBg: U.uBg, uReveal: U.uReveal, uTime: U.uTime, uCore: U.uCore },
+    uniforms: { uLightDir: U.uLightDir, uGlow: U.uGlow, uFog: U.uFog, uAccent: U.uAccent, uBg: U.uBg, uReveal: U.uReveal, uTime: U.uTime, uCore: U.uCore },
   }));
   dome.renderOrder = -10; dome.frustumCulled = false; scene.add(dome);
 

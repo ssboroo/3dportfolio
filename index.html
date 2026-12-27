@@ -83,6 +83,13 @@ dialog:has(#detail){width:min(900px,95vw)}
 #detail img{display:block;max-width:100%;max-height:47dvh;margin:auto;border-radius:10px}
 @media(max-width:640px){section{grid-template-columns:1fr}strong{font-size:15px;padding:6px}#count{padding:6px}#tip{display:none}main h1{font-size:15px}}
 @media(max-width:1050px){#tip{background:none;border:0;padding:0}}
+#hero{background:radial-gradient(ellipse at center,#f9fbff 0%,#f9fbffd9 19%,transparent 58%),radial-gradient(ellipse at 12% 28%,#6ee7ff52,transparent 41%),radial-gradient(ellipse at 85% 72%,#ff9bd955,transparent 44%)}
+#headline em{background:linear-gradient(108deg,#2d50ee,#8b32df 55%,#c52c7b);background-clip:text;-webkit-background-clip:text;color:transparent}
+#all,#open{background:linear-gradient(115deg,hsl(var(--hue,220) 85% 31%),hsl(calc(var(--hue,220) + 37) 84% 35%));box-shadow:0 5px 18px hsl(var(--hue,220) 78% 40% / .22)}
+#count::before,main h1::before{content:'';display:inline-block;background:hsl(var(--hue,220) 90% 46%);width:9px;height:9px;border-radius:50%;margin-right:8px;vertical-align:middle}
+section button{transition:box-shadow .25s}
+section button:hover{box-shadow:0 12px 32px #253c7940}
+@media(forced-colors:active){#headline em{color:CanvasText}}
 </style>
 <body class="loading">
 <div id="launch"><video id="movie" src="media/launch.mp4" muted playsinline preload="auto"></video>

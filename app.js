@@ -32,6 +32,7 @@ document.onfullscreenchange=()=>select(selected)
 function select(i){
  selected=(i+24)%24
  const p=projects[selected]
+ document.documentElement.style?.setProperty('--hue',hues[selected])
  $('h1').textContent=p[1]
  const mark='<img class="rainy" src="assets/rainy.webp" alt="rainy">'
  $('#headline').innerHTML=tr('Намайг '+mark+' гэдэг.<br>Би <em>хөгжүүлэгч.</em>',"I'm "+mark+".<br>Software <em>developer.</em>")

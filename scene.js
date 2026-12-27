@@ -6,9 +6,12 @@ function buildScene(T){
  const v=(...a)=>new T.Vector3(...a),{lerp,damp,clamp,smoothstep}=T.MathUtils
  const U={}
  for(const [key,value] of Object.entries({Time:0,Reveal:0,Glow:v(...PALETTE.glow[0]),Fog:v(5/255,8/255,15/255),Bg:v(),LightDir:v(0,.1,-1).normalize(),Core:v(...PALETTE.core[0]),Amb:v(...PALETTE.amb[0]),Tint:v(...PALETTE.tint[0]),Shock:-1,ShockSpeed:13}))U['u'+key]={value}
+ const palette=hues.map(h=>new T.Color().setHSL(h/360,.86,.57))
+ U.uAccent={value:palette[selected].clone()}
  const {rings,panels,dome,ripple,dust}=buildWorld(scene,renderer,U,new T.TextureLoader())
  panels.forEach((panel,i)=>{
   const tex=new T.CanvasTexture(covers[i])
+  covers[i].addEventListener("paint",()=>tex.needsUpdate=true)
   tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
 
   panelUniforms(panel).map.value=tex
@@ -186,7 +189,8 @@ function buildScene(T){
   if(q<.88)shock=-1
   U.uShock.value=shock<0?-1:t-shock
   U.uTime.value=t;U.uReveal.value=reveal
-  U.uBg.value.set(.945,.964,.99)
+  const accent=U.uAccent.value.lerp(palette[selected],paused?1:1-Math.exp(-4*dt))
+  U.uBg.value.set(.956,.967,1).lerp(accent,.075)
   renderer.setClearColor(new T.Color(0xf1f6fc).lerp(new T.Color(0xd7e6fa),reveal))
   ripple.material.uniforms.uAmt.value=1-smoothstep(q,.03,.30)
   if(canvas.dataset.avatar){
@@ -214,7 +218,8 @@ function buildScene(T){
    const bump=shock<0?0:Math.exp(-(((t-shock-.93-(2-Math.floor(i/8))*.07)/.16)**2))
    m.position.y=(k-1)*3.2+bump*.35
    u.uFlash.value=bump;u.uOpacity.value=k
-   u.uHover.value=damp(u.uHover.value,hover===m?1:0,10,dt)
+   const emphasis=hover===m?1:i===selected?.68:0
+   u.uHover.value=paused?emphasis:damp(u.uHover.value,emphasis,10,dt)
    u.uDim.value=damp(u.uDim.value,hover&&hover!==m?1:0,9,dt)
    m.scale.set(1,1+.065*u.uHover.value,1-.04*u.uHover.value)
   })
