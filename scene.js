@@ -14,6 +14,8 @@ function buildScene(T){
   panelUniforms(panel).map.value=tex
  })
  let quality=1,slow=0,stillKey=null
+ const gl=renderer.getContext?.(),debug=gl?.getExtension("WEBGL_debug_renderer_info")
+ if(debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)))quality=.55
  function resize(){
   cam.aspect=innerWidth/innerHeight
   cam.fov=360/Math.PI*Math.atan(TAN*Math.max(1,1.02/cam.aspect))
@@ -125,7 +127,7 @@ function buildScene(T){
   if(paused&&!flight&&key===stillKey)return
   stillKey=paused&&!flight?key:null
   if(!paused&&dt>.075&&quality>.48){
-   if(++slow>=5){quality*=.76;slow=0;resize()}
+   if(++slow>=3){quality*=.76;slow=0;resize()}
   }else slow=0
   if(!paused)t+=dt
   if(!flight)q=paused?target:damp(q,target,6,dt)
