@@ -42,6 +42,7 @@ jobs:
           case ${{ matrix.id }} in
             6) npm ci --ignore-scripts
                sed -i 's@/vendor/three.module.js@three@g;s@/vendor/OrbitControls.js@three/examples/jsm/controls/OrbitControls.js@g;s@/vendor/RoundedBoxGeometry.js@three/examples/jsm/geometries/RoundedBoxGeometry.js@g' public/office3d.js
+               sed -i 's@"/office3d.js"@"./office3d.js"@g' public/app.js
                npx --yes esbuild public/app.js --bundle --format=esm --outfile=bundle.js
                cp bundle.js public/app.js
                node server.mjs >/tmp/server.log 2>&1 & ;;
