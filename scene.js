@@ -1,0 +1,189 @@
+// Camera path and world adapted from xlDuarte/web3d. See WEB3D-LICENSE.txt.
+function buildScene(T){
+ const canvas=document.querySelector('canvas')
+ const renderer=new T.WebGLRenderer({canvas,antialias:true})
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.1,800)
+ const v=(...a)=>new T.Vector3(...a),{lerp,damp,clamp,smoothstep}=T.MathUtils
+ const U={}
+ for(const [key,value] of Object.entries({Time:0,Reveal:0,Glow:v(...PALETTE.glow[0]),Fog:v(5/255,8/255,15/255),Bg:v(),LightDir:v(0,.1,-1).normalize(),Core:v(...PALETTE.core[0]),Amb:v(...PALETTE.amb[0]),Tint:v(...PALETTE.tint[0]),Shock:-1,ShockSpeed:13}))U['u'+key]={value}
+ const {rings,panels,dome,ripple,dust}=buildWorld(scene,renderer,U,new T.TextureLoader())
+ panels.forEach((panel,i)=>{
+  const tex=new T.CanvasTexture(covers[i])
+  tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy())
+  covers[i].addEventListener('paint',()=>tex.needsUpdate=true)
+  panelUniforms(panel).map.value=tex
+ })
+ let quality=1,slow=0,stillKey=null
+ const gl=renderer.getContext?.(),debug=gl?.getExtension("WEBGL_debug_renderer_info")
+ if(debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)))quality=.55
+ function resize(){
+  cam.aspect=innerWidth/innerHeight
+  cam.fov=360/Math.PI*Math.atan(TAN*Math.max(1,1.02/cam.aspect))
+  cam.updateProjectionMatrix()
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(2100000/(innerWidth*innerHeight)))*quality);renderer.setSize(innerWidth,innerHeight)
+  dust.material.uniforms.uPx.value=innerHeight/900*renderer.getPixelRatio()
+ }
+ resize();addEventListener('resize',resize)
+ const avatar=new T.Group();avatar.position.y=2.1;scene.add(avatar)
+ resize();addEventListener('resize',resize)
+ const cyan=new T.MeshBasicMaterial({color:0x7bffff})
+ function metal(color){return new T.MeshStandardMaterial({color,metalness:.42,roughness:.48,flatShading:true})}
+ const coat=metal(0x274465),black=metal(0x101932),silver=metal(0x90afc7)
+ function mesh(parent,geo,mat,x,y,z){
+ const obj=new T.Mesh(geo,mat);parent.add(obj);obj.position.set(x,y,z);return obj
+ }
+ function light(x,y,z,color,n){
+ const l=new T.DirectionalLight(color,n);l.position.set(x,y,z);scene.add(l)
+ }
+ light(-4,6,3,0xe1faff,3);light(3,3,-3,0x00eaff,7);light(4,0,2,0x438fff,2)
+ function halo(parent,r,y,mat){
+ const ring=mesh(parent,new T.TorusGeometry(r,.012,5,100),mat,0,y,0)
+ ring.rotation.x=Math.PI/2
+ }
+ // Segmented pressure suit. Local pivots separate chest movement from feet.
+ const body=new T.Group();avatar.add(body)
+ function part(parent,x,y,z,w,h,d,mat){
+ const obj=mesh(parent,new T.SphereGeometry(1,14,10),mat,x,y,z);obj.scale.set(w,h,d);return obj
+ }
+ for(const s of [-1,1]){
+ part(avatar,s*.32,-.78,0,.265,.67,.28,black).rotation.z=s*.12
+ part(avatar,s*.41,-1.53,0,.225,.51,.23,coat)
+ part(avatar,s*.4,-1.2,.15,.21,.21,.16,silver)
+ part(avatar,s*.44,-1.92,.1,.26,.18,.39,black)
+ part(body,s*.66,.66,0,.26,.3,.31,silver)
+ part(body,s*.74,.32,0,.21,.44,.22,coat).rotation.z=s*.22
+ part(body,s*.83,-.27,.05,.19,.4,.22,coat)
+ part(body,s*.84,-.61,.08,.16,.23,.18,black)
+ mesh(body,new T.CylinderGeometry(.19,.185,.055,16),cyan,s*.83,-.42,.05)
+ }
+ part(body,0,-.12,0,.56,.36,.36,black)
+ mesh(body,new T.CylinderGeometry(.66,.48,1.08,12),coat,0,.39,0).scale.z=.64
+ part(body,0,.64,.22,.59,.33,.25,silver)
+ mesh(body,new T.BoxGeometry(.32,.1,.06),black,0,.64,.47)
+ mesh(body,new T.BoxGeometry(.23,.035,.07),cyan,0,.64,.48)
+ mesh(body,new T.CylinderGeometry(.39,.43,.19,16),black,0,1,0)
+ halo(body,.39,1.045,cyan)
+ const head=new T.Group();body.add(head);head.position.y=1.49
+ part(head,0,0,0,.5,.52,.48,silver)
+ part(head,0,0,.185,.49,.39,.41,black)
+ part(head,0,.06,.55,.36,.024,.065,cyan)
+ let target=0,q=0,last=0,t=0,drag=null,hover=null,flight=null,shock=-1,focus=-1
+ const ray=new T.Raycaster(),pointer=new T.Vector2(),look=v(),up=v(0,1,0)
+ function hit(e){
+  pointer.set(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
+  ray.setFromCamera(pointer,cam)
+  return ray.intersectObjects(panels,false)[0]?.object
+ }
+ function scroll(d){
+  if(flight||modal.open||launch.hidden===false)return
+  focus=-1;target=clamp(target+d,0,1)
+ }
+ onwheel=e=>{if(!e.ctrlKey)scroll(e.deltaY*(e.deltaMode?18:1)/2200)}
+ addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&flight&&!modal.open)flight.back=true
+  if(e.key==='ArrowDown'||e.key==='ArrowUp')scroll(e.key==='ArrowDown'?.1:-.1)
+ })
+ canvas.onpointerdown=e=>{
+  if(flight||!e.isPrimary)return
+  canvas.setPointerCapture(e.pointerId)
+  drag={x:e.clientX,y:e.clientY,m:hit(e),distance:0}
+ }
+ canvas.onpointermove=e=>{
+  if(flight)return
+  if(drag){
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+   drag.distance+=Math.hypot(dx,dy)
+   if(Math.abs(dy)>Math.abs(dx))scroll(-dy/innerHeight*.72)
+   else{focus=-1;for(const ring of drag.m?[drag.m.parent]:rings)ring.rotation.y-=dx*.006}
+   drag.x=e.clientX;drag.y=e.clientY
+  }else{
+   hover=hit(e);canvas.style.cursor=hover?'pointer':'grab'
+   canvas.title=hover?projects[hover.userData.index][1]:''
+  }
+ }
+ canvas.onpointerleave=()=>{hover=null}
+ canvas.onpointercancel=()=>{drag=null}
+ canvas.onpointerup=()=>{
+  const d=drag;drag=null
+  if(d?.m&&d.distance<10)fly(d.m)
+ }
+ function fly(m){
+  if(flight||modal.open)return
+  stopTour();select(m.userData.index)
+  if(paused){details(selected);return}
+  hover=null
+  flight={m,k:0,back:false}
+  document.body.classList.add('flying')
+ }
+ $('#open').onclick=()=>fly(panels[selected])
+ modal.addEventListener('close',()=>{if(flight)flight.back=true})
+ window.focusProject=i=>{if(!flight&&!modal.open){target=.68;focus=i}}
+ const hero=$('#hero')
+ function draw(now){
+  requestAnimationFrame(draw)
+  const dt=Math.min(.4,(now-last)/1000);last=now
+  if(modal.open||!launch.hidden)return
+  const key=[target,selected,hover?.userData.index,innerWidth,innerHeight,...rings.map(r=>r.rotation.y)].join('/')
+  if(paused&&!flight&&key===stillKey)return
+  stillKey=paused&&!flight?key:null
+  if(!paused&&dt>.075&&quality>.48){
+   if(++slow>=3){quality*=.76;slow=0;resize()}
+  }else slow=0
+  if(!paused)t+=dt
+  if(!flight)q=paused?target:damp(q,target,6,dt)
+  const reveal=smoothstep(q,.04,.36),e=smoothstep(q,.16,1)
+  const alpha=1-smoothstep(q,.025,.21)
+  hero.style.opacity=alpha
+  hero.style.visibility=alpha<.01?'hidden':'visible'
+  $('#tip').style.opacity=alpha
+  if(q>.98&&shock<0&&!paused)shock=t
+  if(q<.88)shock=-1
+  U.uShock.value=shock<0?-1:t-shock
+  U.uTime.value=t;U.uReveal.value=reveal
+  U.uBg.value.setScalar(.098).lerp(U.uFog.value,reveal)
+  renderer.setClearColor(new T.Color(0x191919).lerp(new T.Color(0x05080f),reveal))
+  ripple.material.uniforms.uAmt.value=1-smoothstep(q,.03,.30)
+  body.position.y=.025*Math.sin(t*2);head.rotation.y=.22*Math.sin(t*.8)
+  cam.position.set(0,lerp(CAM_TOP,1.7,1-(1-e)**2),10.4*e*e)
+  cam.up.set(0,0,-1).lerp(up,smoothstep(e,0,.6)).normalize()
+  look.set(0,lerp(2,3.1,e*e),0)
+  rings.forEach((ring,j)=>{
+   if(flight||drag)return
+   if(focus>=0&&panels[focus].parent===ring){
+    const a=-panels[focus].rotation.y-ring.rotation.y
+    ring.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*(paused?1:1-Math.exp(-5*dt))
+   }else if(!paused)ring.rotation.y+=CFG.speeds[j]*dt*(hover ? .12 : 1)
+  })
+  panels.forEach(m=>{
+   const u=panelUniforms(m),i=m.userData.index
+   const k=paused||flight?1:smoothstep(t,m.userData.delay*.4,m.userData.delay*.4+1)
+   const bump=shock<0?0:Math.exp(-(((t-shock-.93-(2-Math.floor(i/8))*.07)/.16)**2))
+   m.position.y=(k-1)*3.2+bump*.35
+   u.uFlash.value=bump;u.uOpacity.value=k
+   u.uHover.value=damp(u.uHover.value,hover===m?1:0,10,dt)
+   u.uDim.value=damp(u.uDim.value,hover&&hover!==m?1:0,9,dt)
+   m.scale.set(1,1+.065*u.uHover.value,1-.04*u.uHover.value)
+  })
+  if(flight){
+   const f=flight
+   f.k=clamp(f.k+(f.back?-dt/.67:dt/1.1),0,1)
+   const k=smoothstep(f.k,0,1)
+   const center=f.m.localToWorld(v(0,PANEL_H/2,-CFG.R))
+   const angle=Math.atan2(center.x,center.z)*k
+   const radius=lerp(cam.position.z,CFG.R-3.6,k)
+   cam.position.set(Math.sin(angle)*radius,lerp(cam.position.y,center.y,k),Math.cos(angle)*radius)
+   look.lerp(center,k);cam.up.lerp(up,k).normalize()
+   if(f.k===1&&!f.back)details(f.m.userData.index)
+   if(!f.k&&f.back){flight=null;document.body.classList.remove('flying')}
+  }
+  cam.lookAt(look);dome.position.copy(cam.position)
+  renderer.render(scene,cam)
+ }
+ draw(0)
+}
+try{buildScene(THREE)}catch(error){
+ console.warn(error);$('#pause').hidden=true
+ if(typeof loaded==='function'){loaded(false);loaded(false)}
+ if(!launch.hidden){const observer=new MutationObserver(()=>{if(launch.hidden){observer.disconnect();gallery()}});observer.observe(launch,{attributes:true})}else gallery()
+}
+if(typeof loaded==='function')loaded(true)

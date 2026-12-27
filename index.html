@@ -1,0 +1,70 @@
+<!doctype html><html lang="mn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAINY — 24 бүтээл</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#eefaff;background:radial-gradient(ellipse at 68% 55%,#217ca2,#08233e 36%,#030815 72%);height:100dvh;font:15px Arial,sans-serif}
+body>canvas{position:fixed;inset:0;touch-action:none}header,footer,main{position:absolute;left:5%;right:5%;display:flex;align-items:center;gap:12px}
+header{top:4%}footer{bottom:4%}strong{letter-spacing:5px;font-size:18px;margin-right:auto}strong:before{content:'◢ ';color:#71edff}
+button,a{cursor:pointer;color:inherit;font:inherit;background:#081425bb;border:1px solid #96dfff42;border-radius:30px;padding:12px 18px;text-decoration:none}
+button:hover,a:hover,:focus-visible{border-color:cyan;color:#7cefff}
+main{top:48%;transform:translateY(-50%);display:block;width:31%;right:auto}
+small{color:#83e9ff;font:12px monospace;letter-spacing:2px}h1{font-size:clamp(32px,4.5vw,90px);letter-spacing:-.055em;margin:18px 0;overflow-wrap:anywhere}
+p{line-height:1.6;color:#bed1e2;margin:0 0 24px;max-width:38ch}
+#open{background:#9cf3ff;color:#051528;font-weight:bold}#tip{margin:auto;color:#a0bbcf;font:12px monospace}
+dialog{background:#071627;color:white;border:1px solid #39607b;border-radius:20px;padding:24px;width:min(760px,94vw);max-height:85dvh}
+dialog::backdrop{background:#020911d9}#close{float:right}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(154px,1fr));gap:7px}section button{border-radius:9px;text-align:left;font-size:14px}h3{color:#86e9fc}#detail{padding:24px 0}
+@media(max-width:760px){header,footer{gap:6px;top:2%}footer{top:auto;bottom:2%}button,a{padding:10px;font-size:13px}strong{font-size:14px;letter-spacing:2px}main{top:auto;bottom:10%;width:90%;transform:none}h1{margin:6px 0;font-size:34px}p{font-size:14px;margin-bottom:10px}#tip{font-size:0}body{background:radial-gradient(ellipse at 50% 35%,#175c87,#030815 65%)}}
+@media(max-height:560px){main{width:42%;bottom:16%;top:auto;transform:none}p{display:none}h1{font-size:24px}#tip{display:none}}
+article canvas{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:10px}#detail canvas{max-width:580px}section button{padding:6px}dialog{overflow:auto}dialog{width:min(1000px,94vw)}dialog:has(#detail){width:min(620px,94vw)}section{grid-template-columns:repeat(3,minmax(0,1fr))}section button{padding:10px;align-self:stretch}section b{font-size:16px}#detail h2{font-size:clamp(28px,5vw,46px);margin:18px 0}#detail p{display:block;max-width:none;font-size:17px}.tags,nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tags span{font:12px monospace;background:#13324a;color:#a7ebff;padding:6px;border-radius:6px}nav{justify-content:space-between}#close{position:sticky;top:0;background:#09182a;z-index:2}
+@media(max-width:820px){section{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:520px){section{grid-template-columns:1fr}dialog{padding:15px}} header,footer,main{transition:opacity .25s}
+.flying header,.flying footer,.flying main{opacity:0;pointer-events:none}
+section canvas{transition:transform .23s ease}
+section button:hover canvas,section button:focus-visible canvas{transform:scale(1.045)}
+#detail canvas{margin:0 auto 18px}
+@media(prefers-reduced-motion:reduce){section canvas,main,header,footer{transition:none}section button:hover canvas{transform:none}}
+#launch{position:fixed;inset:0;z-index:20;background:#050917}
+#launch video{width:100%;height:100%;object-fit:contain}
+#launch aside{position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:14px;padding:60px 6vw 5vh;background:linear-gradient(transparent,#030912ed)}
+#launch progress{flex:1;min-width:24px;width:25%;height:6px;accent-color:#70eaff}
+#percent{font:18px monospace}#launch button{background:#091c32}
+.loading header,.loading footer,.loading main{visibility:hidden}
+@media(max-width:540px){#launch aside{gap:7px;padding-inline:12px}#launch button{padding:8px}}
+#introLang{position:absolute;right:5%;top:4%}
+#tools{display:flex;justify-content:flex-end;gap:8px;position:sticky;top:0;z-index:3;pointer-events:none}
+#tools button{pointer-events:auto;background:#09182a}
+#detail{padding-top:10px}
+#search{width:100%;margin:10px 0;padding:14px;background:#0b2034;border:1px solid #395c78;color:white;border-radius:10px;font:inherit}
+#search::placeholder{color:#a8cbe2}
+#results{display:block;margin-top:6px}
+#tour[aria-pressed=true]{background:#9cf3ff;color:#051528}
+@media(max-width:1050px){#tip{font-size:0}}
+@media(max-width:560px){footer{justify-content:space-between;gap:3px}footer button{padding:9px 7px}#count{font-size:12px}#tip{display:none}main{bottom:11%}#tag{letter-spacing:1px}h1{font-size:clamp(25px,7vw,34px)}}
+@media(max-width:360px){#full{display:none}header button{padding:8px}strong{letter-spacing:1px}}
+@media(max-height:670px) and (orientation:portrait){main p{display:none}}
+body{background:#191919;overflow:hidden}
+header,footer{left:2%;right:2%;top:24px}footer{top:auto;bottom:20px}
+strong{font-size:23px;letter-spacing:-1px;font-weight:500}strong:before{content:none}strong i,#headline em{font-family:Georgia,serif;font-weight:400}
+#all,#open{background:#2e4de8;color:white;border:0}#lang{background:white;color:#131313}
+#hero{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;color:white}
+#headline{font-size:clamp(32px,min(4.7vw,7.6vh),70px);text-align:center;letter-spacing:-.065em;line-height:1.04;text-shadow:0 2px 28px #05080f}
+#headline em{font-size:1.1em}
+#left,#right{position:absolute;top:50%;transform:translateY(-50%);width:16%;max-width:210px;font-size:14px;line-height:1.4}
+#left{left:2%}#right{right:2%}
+main{top:auto;transform:none;bottom:88px;width:auto;left:2%;right:auto;display:flex;gap:14px}
+main p,#tag{display:none}h1{font-size:19px;letter-spacing:-.04em;margin:0}#open{padding:10px 16px;font-size:13px}
+#tip{color:white;letter-spacing:1px}
+.flying #hero,.loading #hero{display:none}
+@media(max-width:1000px){#left,#right{top:78%;width:34%;font-size:12px}#headline{font-size:5vw}}
+@media(max-width:650px){#right{display:none}#left{top:78%;text-align:center;width:80%;left:10%;max-width:none}#headline{font-size:7.4vw}main{bottom:68px;left:4%}h1{font-size:16px}strong{font-size:18px}header,footer{left:4%;right:4%}}
+@media(max-height:680px){#left,#right{display:none}main{bottom:62px}}
+.rainy{width:2.65em;height:auto;vertical-align:-.37em;filter:brightness(0) invert(1) drop-shadow(0 1px 5px #0004)}
+strong .rainy{width:3.1em;vertical-align:-.44em;margin-right:-.1em}
+</style>
+<body class="loading">
+<div id="launch"><video id="movie" src="media/launch.mp4" muted playsinline preload="auto"></video>
+<button id="introLang"></button><aside><output id="percent">0%</output><progress max="100" value="0" aria-label="Ачаалж байна"></progress><button id="audio">Дуу нээх</button><button id="skip">Алгасах</button></aside></div>
+<canvas aria-label="RAINY 3D"></canvas>
+<div id="hero"><div id="left"></div><div id="headline"></div><div id="right"></div></div><header><strong><img class="rainy" src="assets/rainy.webp" alt="rainy"> Studio</strong><button id="all"></button><button id="lang"></button></header>
+<main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
+<footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="tour"></button><button id="full" hidden>⛶</button><button id="pause"></button></footer>
+<dialog><div id="tools"><button id="dialogLang"></button><button id="close" aria-label="Хаах">✕</button></div><article></article></dialog>
+<script src="language.js"></script><script src="launch.js"></script><script src="projects.js"></script><script src="covers.js"></script><script src="three.min.js"></script><script src="app.js"></script><script src="world.js"></script><script src="scene.js"></script></html>

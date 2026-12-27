@@ -1,0 +1,26 @@
+name: Portfolio browser checks
+on:
+  push:
+    branches: [feature/one-world]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node smoke.cjs
+      - run: |
+          npm install --ignore-scripts playwright-core@1.55.0
+          python3 -m http.server 8080 -b 127.0.0.1 >/tmp/http.log 2>&1 &
+          node browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-review
+          path: home-*.png
+          retention-days: 2
