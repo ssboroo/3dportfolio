@@ -56,12 +56,14 @@ main p,#tag{display:none}h1{font-size:19px;letter-spacing:-.04em;margin:0}#open{
 @media(max-width:1000px){#left,#right{top:78%;width:34%;font-size:12px}#headline{font-size:5vw}}
 @media(max-width:650px){#right{display:none}#left{top:78%;text-align:center;width:80%;left:10%;max-width:none}#headline{font-size:7.4vw}main{bottom:68px;left:4%}h1{font-size:16px}strong{font-size:18px}header,footer{left:4%;right:4%}}
 @media(max-height:680px){#left,#right{display:none}main{bottom:62px}}
+.rainy{width:2.65em;height:auto;vertical-align:-.37em;filter:brightness(0) invert(1) drop-shadow(0 1px 5px #0004)}
+strong .rainy{width:3.1em;vertical-align:-.44em;margin-right:-.1em}
 </style>
 <body class="loading">
 <div id="launch"><video id="movie" src="media/launch.mp4" muted playsinline preload="auto"></video>
 <button id="introLang"></button><aside><output id="percent">0%</output><progress max="100" value="0" aria-label="Ачаалж байна"></progress><button id="audio">Дуу нээх</button><button id="skip">Алгасах</button></aside></div>
 <canvas aria-label="RAINY 3D"></canvas>
-<div id="hero"><div id="left"></div><div id="headline"></div><div id="right"></div></div><header><strong><i>Rainy</i> Studio</strong><button id="all"></button><button id="lang"></button></header>
+<div id="hero"><div id="left"></div><div id="headline"></div><div id="right"></div></div><header><strong><img class="rainy" src="assets/rainy.webp" alt="rainy"> Studio</strong><button id="all"></button><button id="lang"></button></header>
 <main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
 <footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="tour"></button><button id="full" hidden>⛶</button><button id="pause"></button></footer>
 <dialog><div id="tools"><button id="dialogLang"></button><button id="close" aria-label="Хаах">✕</button></div><article></article></dialog>

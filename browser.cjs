@@ -17,7 +17,11 @@ const assert=require('node:assert/strict')
  assert.equal(await p.evaluate(()=>covers.filter(c=>c.dataset.original).length),24)
  assert.ok(await p.isVisible('#pause'))
  assert.equal(await p.textContent('#all'),'Projects')
- await p.click('#lang')
+ for(const lang of ['en','mn']){
+  if(lang==='mn')await p.click('#lang')
+  assert.equal(await p.evaluate(()=>document.documentElement.lang),lang)
+  await p.waitForFunction(()=>document.querySelectorAll('img.rainy').length===2&&[...document.querySelectorAll('img.rainy')].every(i=>i.naturalWidth===2048))
+ }
  assert.equal(await p.textContent('#all'),'Бүтээлүүд')
  await p.waitForFunction(()=>Number(getComputedStyle(document.querySelector('#hero')).opacity)>.9)
  await p.waitForTimeout(1800)
