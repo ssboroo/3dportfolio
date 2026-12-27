@@ -18,19 +18,20 @@ function buildScene(T){
 
   panelUniforms(panel).map.value=tex
  })
- let quality=1,slow=0,stillKey=null
+ let quality=1,slow=0,fast=0,nextTune=1200,stillKey=null
  const gl=renderer.getContext?.(),debug=gl?.getExtension("WEBGL_debug_renderer_info")
  if(debug&&/swiftshader|llvmpipe/i.test(gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)))quality=.55
  function resize(){
   cam.aspect=innerWidth/innerHeight
   cam.fov=360/Math.PI*Math.atan(TAN*Math.max(1,1.02/cam.aspect))
   cam.updateProjectionMatrix()
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(2100000/(innerWidth*innerHeight)))*quality);renderer.setSize(innerWidth,innerHeight)
+  const ratio=Math.min(devicePixelRatio,2,Math.sqrt(3200000/(innerWidth*innerHeight)))*quality
+  if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio)
+  if(canvas.style.width!==innerWidth+"px"||canvas.style.height!==innerHeight+"px")renderer.setSize(innerWidth,innerHeight)
   dust.material.uniforms.uPx.value=innerHeight/900*renderer.getPixelRatio()
  }
  resize();addEventListener('resize',resize)
  const avatar=new T.Group();avatar.position.y=2.1;scene.add(avatar)
- resize();addEventListener('resize',resize)
  const cyan=new T.MeshBasicMaterial({color:0x7bffff})
  function metal(color){return new T.MeshStandardMaterial({color,metalness:.42,roughness:.48,flatShading:true})}
  const coat=metal(0x274465),black=metal(0x101932),silver=metal(0x90afc7)
@@ -74,7 +75,6 @@ function buildScene(T){
  part(head,0,.06,.55,.36,.024,.065,cyan)
  // Baked shading from the supplied GLB. Keep the suit until both assets are ready.
  const pose={value:v()},heel={value:new T.Vector2()}
- const gesture={value:v()}
  // Quiet standing, with brief, unevenly spaced heel releases.
  function footwork(time){
   const phase=time%32
@@ -89,16 +89,12 @@ function buildScene(T){
  function animateSuit(shader){
   shader.uniforms.uPose=pose
   shader.uniforms.uHeel=heel
-  Object.assign(shader.uniforms,{uGesture:gesture,uAccent:U.uAccent,uLightFrom:lightFrom})
+  Object.assign(shader.uniforms,{uAccent:U.uAccent,uLightFrom:lightFrom})
   shader.vertexShader=`
-   uniform vec3 uPose,uGesture;
+   uniform vec3 uPose;
    uniform vec2 uHeel;
    attribute float sleeve;
    varying vec3 vRest,vSuitNormal;
-   vec2 turnJoint(vec2 p,float a){
-    float c=cos(a),s=sin(a);
-    return mat2(c,s,-s,c)*p;
-   }
   `+shader.vertexShader.replace('#include <begin_vertex>',`
    vRest=position;
    vSuitNormal=normal;
@@ -110,25 +106,6 @@ function buildScene(T){
    p.xz=mat2(cos(a.x),-sin(a.x),sin(a.x),cos(a.x))*p.xz;
    p.yz=mat2(cos(a.y),sin(a.y),-sin(a.y),cos(a.y))*p.yz;
    transformed=p+vec3(0.,1.59,0.);
-   // Bend from the wrist inward, then lift the sleeve around the shoulder.
-   float side=sign(position.x);
-   float amount=uGesture.x;
-   if(sleeve>0. && side*uGesture.y>0.){
-    vec3 arm=position;
-    float forearm=1.-smoothstep(1.105,1.25,position.y);
-    float hand=1.-smoothstep(.935,1.015,position.y);
-    vec3 wrist=vec3(.294*side,.973,.004);
-    vec3 elbow=vec3(.25*side,1.18,-.074);
-    vec3 shoulder=vec3(.19*side,1.46,-.062);
-    arm.xy=wrist.xy+turnJoint(arm.xy-wrist.xy,-side*.13*amount*hand);
-    arm.xy=elbow.xy+turnJoint(arm.xy-elbow.xy,side*.53*amount*forearm);
-    arm-=shoulder;
-    arm.xy=turnJoint(arm.xy,side*amount*(.99+uGesture.z));
-    arm.xz=turnJoint(arm.xz,-side*.34*amount);
-    transformed=mix(transformed,arm+shoulder,sleeve);
-    vSuitNormal.xy=turnJoint(normal.xy,side*amount*(.99+uGesture.z+.53*forearm)*sleeve);
-    vSuitNormal.xz=turnJoint(vSuitNormal.xz,-side*.34*amount*sleeve);
-   }
    // The shoulder line follows the gaze.
    float turn=uPose.x*.32*mix(smoothstep(.95,1.48,position.y),1.,sleeve);
    transformed.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*transformed.xz;
@@ -273,12 +250,21 @@ function buildScene(T){
   requestAnimationFrame(draw)
   const dt=Math.min(.4,(now-last)/1000);last=now
   if(modal.open||!launch.hidden)return
-  const key=[target,selected,hover?.userData.index,innerWidth,innerHeight,...rings.map(r=>r.rotation.y)].join('/')
+  const key=paused&&[target,selected,hover?.userData.index,innerWidth,innerHeight,...rings.map(r=>r.rotation.y)].join('/')
   if(paused&&!flight&&key===stillKey)return
   stillKey=paused&&!flight?key:null
-  if(!paused&&dt>.075&&quality>.48){
-   if(++slow>=3){quality*=.76;slow=0;resize()}
-  }else slow=0
+  // Ignore isolated stalls and allow recovery after sustained headroom.
+  if(!paused && now>=nextTune && dt>0 && dt<.25){
+   slow=dt>.024?slow+1:Math.max(0,slow-1)
+   fast=dt<.019?fast+1:Math.max(0,fast-4)
+   const next=slow>=10?Math.max(.55,quality-.12):fast>=105?Math.min(1,quality+.06):quality
+   if(next!==quality){
+    quality=next
+    slow=fast=0
+    nextTune=now+1600
+    resize()
+   }
+  }
   if(!paused)t+=dt
   if(!flight)q=paused?target:damp(q,target,6,dt)
   if(flight){
@@ -313,6 +299,7 @@ function buildScene(T){
   const accent=U.uAccent.value.lerp(palette[chosen.userData.index],paused?1:1-Math.exp(-4*dt))
   U.uBg.value.set(.965,.978,1.)
   renderer.setClearColor(0xf6f9ff)
+  ripple.visible=reveal<1
   ripple.material.uniforms.uAmt.value=.22*(1-reveal)
   if(canvas.dataset.avatar){
    if(!paused){
@@ -324,8 +311,6 @@ function buildScene(T){
     const tilt=lerp(-pointer.y*.18+.055*Math.sin(t*1.65),-pitch*.78,attention)
     pose.value.x=damp(pose.value.x,yaw,7,dt)
     pose.value.y=damp(pose.value.y,tilt,7,dt)
-    const raise=smoothstep(phase,.20,.42)*(1-smoothstep(phase,.76,.92))
-    gesture.value.set(raise,side,Math.atan2(destination.y-3.1,3.2)*.93)
     pose.value.z=breath
     footwork(t)
     heel.value.multiplyScalar(1-approach)
@@ -349,7 +334,7 @@ function buildScene(T){
   panels.forEach(m=>{
    const u=panelUniforms(m),i=m.userData.index
    const k=paused||flight?1:smoothstep(t,m.userData.delay*.4,m.userData.delay*.4+1)
-   const bump=shock<0?0:Math.exp(-(((t-shock-.93-(2-Math.floor(i/8))*.07)/.16)**2))
+   const bump=shock<0?0:Math.exp(-(((t-shock-.93-(2-m.userData.row)*.07)/.16)**2))
    m.position.y=(k-1)*3.2+bump*.35
    u.uFlash.value=bump;u.uOpacity.value=k*(1-present*(m===flight?.m?1:.83))
    const emphasis=hover===m?1:i===selected?.68:0

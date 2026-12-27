@@ -120,7 +120,11 @@ section button b:after{color:hsl(var(--project) 95% 33%)}
 @font-face{font-family:Montserrat;src:url(assets/montserrat.woff) format("woff");font-weight:700;font-display:swap}
 h1,#detail h2,section button b,#all,#open,#tip{font-family:Montserrat,Arial,sans-serif;font-weight:700;letter-spacing:-.035em}
 #tip{color:#4234ae}
-section button b{font-size:clamp(17px,1.7vw,24px)}
+section button b{font-size:clamp(16px,1.6vw,22px)}
+@font-face{font-family:Exo2;src:url(assets/exo2.woff) format("woff");font-weight:700;font-display:swap}
+h1,#detail h2,section button b{font-family:Exo2,Arial,sans-serif;letter-spacing:-.015em}
+main h1{font-size:17px}#detail h2{font-size:1.35em}
+@media(max-width:650px){main h1{font-size:14px}}
 header strong{font:700 clamp(17px,1.45vw,24px)/1 Manrope,Arial,sans-serif;letter-spacing:-.06em;white-space:nowrap;color:#10192f}
 header strong .rainy{width:3em;vertical-align:-.39em;margin-right:0}
 #hero #left,#hero #right{
@@ -131,7 +135,7 @@ header strong .rainy{width:3em;vertical-align:-.39em;margin-right:0}
 #left{left:3%}
 #right{right:3%;text-align:right}
 #hero #left em,#hero #right em{color:#2549ca;font:inherit}
-#hero #right em{display:block}
+#hero #right em{display:block;color:#d11b32}
 #headline{font-size:clamp(28px,min(4vw,7vh),70px);letter-spacing:-.053em}
 @media(max-width:900px) and (orientation:landscape){
  #hero #left,#hero #right{font-size:clamp(11px,1.6vw,14px);width:18vw}
@@ -169,4 +173,4 @@ header strong .rainy{width:3em;vertical-align:-.39em;margin-right:0}
 <main aria-live="polite"><small id="tag"></small><h1></h1><p></p><button id="open"></button></main>
 <footer><button id="prev" aria-label="Өмнөх">←</button><span id="count"></span><button id="next" aria-label="Дараах">→</button><span id="tip"></span><button id="tour"></button><button id="full" hidden>⛶</button><button id="pause"></button></footer>
 <dialog><div id="tools"><button id="dialogLang"></button><button id="close" aria-label="Хаах">✕</button></div><article></article></dialog>
-<script src="language.js"></script><script src="launch.js"></script><script src="projects.js?v=products12"></script><script src="covers.js?v=products12"></script><script src="three.min.js"></script><script src="app.js?v=products12"></script><script src="world.js?v=motion8"></script><script src="scene.js?v=natural10"></script></html>
+<script src="language.js"></script><script src="launch.js"></script><script src="projects.js?v=exo13"></script><script src="covers.js?v=exo13"></script><script src="three.min.js"></script><script src="app.js?v=exo13"></script><script src="world.js?v=exo13"></script><script src="scene.js?v=exo13"></script></html>

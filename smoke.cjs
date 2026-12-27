@@ -50,8 +50,10 @@ setImmediate(()=>{
  const shader={uniforms:{},fragmentShader:THREE.ShaderLib.basic.fragmentShader,vertexShader:THREE.ShaderLib.basic.vertexShader}
  avatar.children[0].material.onBeforeCompile(shader)
  assert.ok(shader.vertexShader.includes("uHeel"))
- const rings=world.children.filter(o=>o.children.length===8&&o.children[0].userData.index!==undefined)
+ const rings=world.children.filter(o=>o.children.length>0&&o.children[0].userData.index!==undefined)
  assert.equal(rings.length,3)
+ assert.deepEqual(rings.map(r=>r.children.length),[9,7,8])
+ assert.deepEqual(rings[1].children.map(m=>m.userData.index),[5,6,2,20,3,4,8])
  const spin=deltaY=>{
   const before=rings.map(r=>r.rotation.y)
   env.onwheel({deltaY});frame(now+=80)
@@ -79,21 +81,22 @@ setImmediate(()=>{
  const dialog=elements.dialog
  dialog.showModal=()=>dialog.open=true
  dialog.close=()=>{dialog.open=false;dialog.closeEvent()}
- const {uGesture,uLightFrom}=shader.uniforms
+ assert.ok(!shader.vertexShader.includes("uGesture"))
+ const {uLightFrom}=shader.uniforms
  assert.ok(!shader.fragmentShader.includes("uEyes"))
  for(let i=0;i<24;i++){
   env.innerWidth=i%2?390:1440
   env.innerHeight=i%2?844:900
   camera.aspect=env.innerWidth/env.innerHeight
   env.window.openProject(i)
-  let maxRaise=0
+  let checked=false
   for(let k=0;k<64&&!dialog.open;k++){
    frame(now+=50)
-   if(uGesture.value.x>.99&&maxRaise<.99){
+   if(k===25){
     const card=world.children.find(o=>o.renderOrder===3&&o.isMesh)
     assert.ok(card.visible)
-    assert.equal(card.material.uniforms.map.value,rings[Math.floor(i/8)].children[i%8].material.uniforms.map.value)
-    assert.equal(Math.sign(card.position.x),uGesture.value.y)
+    assert.equal(card.material.uniforms.map.value,rings.flatMap(r=>r.children).find(m=>m.userData.index===i).material.uniforms.map.value)
+    checked=true
     camera.updateMatrixWorld()
     for(const dx of [-1.56,1.56]){
      const point=card.position.clone()
@@ -102,16 +105,14 @@ setImmediate(()=>{
      assert.ok(Math.abs(point.x)<1&&Math.abs(point.y)<1)
     }
    }
-   maxRaise=Math.max(maxRaise,uGesture.value.x)
    assert.ok(camera.position.toArray().every(Number.isFinite))
   }
-  assert.ok(maxRaise>.99&&dialog.open)
+  assert.ok(checked&&dialog.open)
   assert.equal(vm.runInContext('selected',env),i)
   assert.ok(Math.abs(uLightFrom.value.length()-1)<.001)
   dialog.close()
   for(let k=0;k<30;k++)frame(now+=50)
-  assert.equal(uGesture.value.x,0)
  }
- console.log('All 24 gestures, camera returns, project selections, original eyes and light uniforms passed')
+ console.log('All 24 hands-down transitions, camera returns, project selections, original eyes and light uniforms passed')
  console.log('Avatar loaded, UV and triangle indices valid')
 })

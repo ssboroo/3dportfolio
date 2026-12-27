@@ -1,6 +1,6 @@
 // The scene's numbers. Distances are in metres (the designer is 3.96 m tall), angles in radians.
 const CFG = {
-  rings: 3, perRing: 8,                 // 3 × 8 = 24 canvases per world, stacked around the designer
+  rings: 3, referenceCount: 8,
   R: 12, arcGap: 0.07, ringGap: 0.9, baseY: 0.25, aspect: 16/9,
   speeds: [0.016, -0.014, 0.018],      // rad/s, alternating directions
   camEnd: { y: 1.7, z: 10.4, lookY: 3.1 },
@@ -12,7 +12,7 @@ const CFG = {
   faceCamera: true,                     // he faces the viewer; false turns him to the works
 };
 
-const ARC = 2 * Math.PI / CFG.perRing - CFG.arcGap;          // the angle one canvas covers
+const ARC = 2 * Math.PI / CFG.referenceCount - CFG.arcGap;          // the angle one canvas covers
 const PANEL_H = ARC * CFG.R / CFG.aspect;
 const STACK_TOP = CFG.baseY + CFG.rings * PANEL_H + (CFG.rings - 1) * CFG.ringGap;
 const TAN = 0.4663;                                  // tan(fov/2) at 50°
@@ -320,12 +320,13 @@ void main(){
 const panelUniforms = (m       ) => m.material.uniforms                            ;
 
 /* ───────────── rings of curved canvases ───────────── */
-function arcGeometry() {
+function arcGeometry(arc) {
   const seg = 32, pos           = [], uv           = [], idx           = [];
   for (let i = 0; i <= seg; i++) {
-    const t = i / seg, a = -ARC / 2 + t * ARC;
+    const t = i / seg, a = -arc / 2 + t * arc;
     const x = Math.sin(a) * CFG.R, z = -Math.cos(a) * CFG.R;
-    pos.push(x, 0, z, x, PANEL_H, z);
+    const half = arc * CFG.R / CFG.aspect / 2;
+    pos.push(x, PANEL_H/2-half, z, x, PANEL_H/2+half, z);
     uv.push(t, 0, t, 1);                       // upright and unmirrored when seen from inside the ring
     if (i < seg) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
   }
@@ -351,24 +352,30 @@ function buildWorld(scene             , renderer                     , U        
   const grey = blank();
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
-  const panelGeo = arcGeometry();
+  // Stable project IDs keep thumbnails, details and category filters aligned.
+  const rows = [
+    [0,1,7,9,10,11,12,13,14],
+    [5,6,2,20,3,4,8],
+    [15,16,17,18,19,21,22,23]
+  ];
   const rings                = [], panels          = [];
   for (let r = 0; r < CFG.rings; r++) {
     const ring = new THREE.Group();
-    // ring 0 is the top one: works 01–09 sit on the outer band of the hero view
+    const row = rows[r];
+    const panelGeo = arcGeometry(2 * Math.PI / row.length - CFG.arcGap);
     ring.position.y = CFG.baseY + (CFG.rings - 1 - r) * (PANEL_H + CFG.ringGap);
     ring.rotation.y = r * 0.41;
-    for (let i = 0; i < CFG.perRing; i++) {
-      const n = r * CFG.perRing + i;
+    for (let i = 0; i < row.length; i++) {
+      const n = row[i];
       const mat = new THREE.ShaderMaterial({
         vertexShader: PANEL_VS, fragmentShader: PANEL_FS, transparent: true, side: THREE.DoubleSide,
         uniforms: { uNeon:{value:new THREE.Color().setHSL(hues[n]/360,1,.57)}, map: { value: grey }, uOpacity: { value: 0 }, uAspect: { value: CFG.aspect }, uHover: { value: 0 }, uDim: { value: 0 }, uFlash: { value: 0 },
           uReveal: U.uReveal, uGlow: U.uGlow, uFog: U.uFog },
       });
       const m = new THREE.Mesh(panelGeo, mat)         ;
-      m.rotation.y = -i / CFG.perRing * Math.PI * 2;
-      m.userData = { index: n, delay: 0.35 + r * 0.28 + Math.random() * 1.1, tex: [null, null], jitter: Math.random() };   // when it surfaces, in seconds
-      ring.add(m); panels.push(m);
+      m.rotation.y = -i / row.length * Math.PI * 2;
+      m.userData = { index: n, row:r, delay: 0.35 + r * 0.28 + Math.random() * 1.1, tex: [null, null], jitter: Math.random() };   // when it surfaces, in seconds
+      ring.add(m); panels[n] = m;
     }
     scene.add(ring); rings.push(ring);
   }

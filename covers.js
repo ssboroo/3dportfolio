@@ -1,7 +1,7 @@
 const screens=projects.map((_,i)=>({16:'media/Ub-delivery-simulator.jpg',19:'media/Morinuraldaan.jpg'})[i]||'media/view-'+i+'.webp'+([6,17].includes(i)?'?v=products12':''))
 // The first frame is the cover. Keep original UI shots available in the detail view.
 const showcases={
- 0:['editor','flight'],2:['lens'],3:['studio'],8:['mine'],10:['pdf'],
+ 0:['editor','flight'],2:['lens'],3:['studio'],8:['mine-start'],10:['pdf'],
  14:['interior','tower'],16:['delivery'],18:['city','island'],19:['race','valley'],
  20:['dive'],21:['glass'],22:['beauty']
 }
@@ -11,7 +11,7 @@ const galleries=screens.map((screen,i)=>{
 })
 const media=galleries.map(set=>set[0])
 const hues=[267,12,184,308,155,224,43,290,165,198,346,213,27,256,18,135,45,248,180,22,225,320,338,162]
-const displayFont=document.fonts?.load('700 76px Montserrat').catch(()=>null)
+const displayFont=document.fonts?.load('700 64px Exo2').catch(()=>null)
 // Normalized source windows keep the product in focus, without stretching screenshots.
 const crops={
  0:[.17,.05,.76,.82],1:[.18,.14,.68,.77],2:[.173,.455,.65,.52],
@@ -24,6 +24,7 @@ const crops={
 const panoramic=new Set([3,8,14,16,18,19,22])
 function paintProject(c,i,title,img){
  const g=c.getContext('2d'),h=hues[i],wide=panoramic.has(i)
+ if(i===8&&img){g.drawImage(img,0,0,960,540);return}
  const bg=g.createLinearGradient(0,0,960,540)
  if(!bg)return
  const neon='hsl('+h+',100%,63%)'
@@ -33,11 +34,13 @@ function paintProject(c,i,title,img){
  bg.addColorStop(1,neon)
  g.fillStyle=bg;g.fillRect(0,0,960,540)
  g.save()
+ if(!wide){
  g.translate(862,274);g.rotate(-.59)
  for(let j=0;j<9;j++){
   g.beginPath();g.ellipse(0,0,170+26*j,360+18*j,0,0,Math.PI*2)
   g.lineWidth=j%3===0?5:2;g.strokeStyle=j%3===0?neon:'#ffffff50'
   g.shadowColor=neon;g.shadowBlur=13;g.stroke()
+ }
  }
  g.restore()
  const [x,y,w,d]=crops[i]||[0,0,1,1]
@@ -72,11 +75,11 @@ function paintProject(c,i,title,img){
  g.fillStyle=band;g.fillRect(0,0,960,145)
  g.shadowBlur=14;g.shadowColor=neon;g.fillStyle=neon
  g.fillRect(36,39,8,58)
- g.font='700 72px Montserrat, Arial, sans-serif'
- g.letterSpacing='-2.6px'
+ g.font='700 64px Exo2, Arial, sans-serif'
+ g.letterSpacing='-1.2px'
  g.shadowBlur=9;g.fillStyle='#fff'
- g.fillText(title,64,94,737)
- g.letterSpacing='0px';g.font='700 36px Montserrat, Arial, sans-serif'
+ g.fillText(title,64,90,737)
+ g.letterSpacing='0px';g.font='700 34px Exo2, Arial, sans-serif'
  g.fillStyle=neon;g.fillText(String(i+1).padStart(2,'0'),855,80)
  g.restore()
 }

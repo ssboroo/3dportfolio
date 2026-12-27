@@ -47,7 +47,7 @@ const projects = [
    "FastAPI",
    "FFmpeg"
   ],
-  "Voice Studio",
+  "Rainy Voice",
   "ElevenLabs ашиглан монгол бичвэрийг яриа болгоно.",
   "Create Mongolian voiceovers with ElevenLabs."
  ],
