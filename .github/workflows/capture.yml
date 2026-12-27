@@ -13,7 +13,7 @@ jobs:
       fail-fast: false
       max-parallel: 9
       matrix:
-        include: [{"repo":"rainy_tts","ref":"5b63d5998e434d5d87f4960e9b5be030aaf553c6","id":4},{"repo":"socialtool-store","ref":"19a0dddcc9e3cf378454881272258f147b6aef77","id":21},{"repo":"Rainyaioffice","ref":"903c148108d1e845cfa631a60ab58888dad27da5","id":6}]
+        include: [{"repo":"Rainyaioffice","ref":"903c148108d1e845cfa631a60ab58888dad27da5","id":6}]
     steps:
       - uses: actions/setup-node@v4
         with:
@@ -40,7 +40,11 @@ jobs:
                 export PATH="$PWD:$PATH"; cd apps/desktop/src-ui; trunk build; cd ../dist ;;
           esac
           case ${{ matrix.id }} in
-            6) npm ci --ignore-scripts; node server.mjs >/tmp/server.log 2>&1 & ;;
+            6) npm ci --ignore-scripts
+               sed -i 's@/vendor/three.module.js@three@g;s@/vendor/OrbitControls.js@three/examples/jsm/controls/OrbitControls.js@g;s@/vendor/RoundedBoxGeometry.js@three/examples/jsm/geometries/RoundedBoxGeometry.js@g' public/office3d.js
+               npx --yes esbuild public/app.js --bundle --format=esm --outfile=bundle.js
+               cp bundle.js public/app.js
+               node server.mjs >/tmp/server.log 2>&1 & ;;
             4|5|9|10|11) python3 -m http.server 3000 -b 127.0.0.1 >/tmp/server.log 2>&1 & ;;
             1|17|18|20|23) npm install --ignore-scripts --legacy-peer-deps --no-audit; ./node_modules/.bin/vite --host 127.0.0.1 --port 3000 >/tmp/server.log 2>&1 & ;;
             *) npm install --ignore-scripts --legacy-peer-deps --no-audit
@@ -54,7 +58,7 @@ jobs:
           ;(async()=>{
             const b=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
             const p=await b.newPage({viewport:{width:1440,height:900},locale:'mn-MN'})
-            await p.setDefaultTimeout(45000)
+            p.on('pageerror',e=>console.log(e.message));p.on('console',m=>console.log(m.type(),m.text().slice(0,120)))
             for(let i=0;i<30;i++){
               try{await p.goto('http://127.0.0.1:3000',{waitUntil:'domcontentloaded',timeout:90000});break}
               catch(e){if(i===29)throw e;await p.waitForTimeout(1500)}
