@@ -212,6 +212,11 @@ function buildScene(T){
   if(!paused)t+=dt
   if(!flight)q=paused?target:damp(q,target,6,dt)
   const reveal=smoothstep(q,.06,.38),e=smoothstep(q,.16,1)
+  // Fit the opening rings between the captions. Restore the gallery lens on descent.
+  const gallery=Math.max(1,1.02/cam.aspect)
+  const opening=cam.aspect>1?Math.max(1,1.65/cam.aspect):Math.max(2.04,gallery)
+  const fov=360/Math.PI*Math.atan(TAN*lerp(opening,gallery,reveal))
+  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
   const alpha=1-smoothstep(q,.025,.21)
   hero.style.opacity=alpha
   hero.style.visibility=alpha<.01?'hidden':'visible'
